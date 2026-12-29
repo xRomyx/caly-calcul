@@ -151,6 +151,8 @@
     .op-badge.add { background: #ff6fb333; color: #ffb3d9; border: 1px solid #ff6fb355; }
     .op-badge.sub { background: #b36bff33; color: #d9b3ff; border: 1px solid #b36bff55; }
     .op-badge.mul { background: #6bbfff33; color: #b3d9ff; border: 1px solid #6bbfff55; }
+    .op-badge.div { background: #ff8a7a33; color: #ffc9c0; border: 1px solid #ff8a7a55; }
+    .op-badge.pb { background: #ffe06633; color: #fff0b0; border: 1px solid #ffe06655; }
 
     .problem-text {
       font-size: clamp(2.8rem, 9vw, 4.5rem);
@@ -442,7 +444,7 @@
         padding-bottom: max(10px, env(safe-area-inset-bottom));
         justify-content: space-evenly;
       }
-      .btn-group { gap: 8px; }
+      .btn-group { gap: 6px; }
 
       .title { font-size: clamp(1.8rem, 8vw, 2.4rem); }
 
@@ -468,7 +470,7 @@
       .exo-btns { gap: 12px; }
       .exo-btn  { width: 80px; height: 80px; font-size: 2.2rem; }
 
-      .op-btn { padding: 15px 18px; font-size: 1.15rem; }
+      .op-btn { padding: 9px 18px; font-size: 1.15rem; }
 
       .lu-btn, .replay-btn { padding: 14px 30px; font-size: 1.1rem; }
 
@@ -478,6 +480,7 @@
 
     /* ===== DEVOIRS ===== */
     .op-btn.dev { background: linear-gradient(135deg, #6be8ff, #0099cc); color: #002233; }
+    .op-btn.div { background: linear-gradient(135deg, #ff7a6b, #ffb3a7); color: #4a0f08; }
     .parent-unlock {
       background: transparent;
       border: none;
@@ -574,6 +577,50 @@
       flex-shrink: 0;
     }
     .delete-btn:hover { background: rgba(255,107,179,0.3); }
+    #progres { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+    .prog-tete  { display: flex; justify-content: space-between; color: white; font-weight: 900; }
+    .prog-barre { height: 10px; margin: 6px 0 4px; border-radius: 5px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .prog-barre div { height: 100%; border-radius: 5px; background: var(--green); }
+    .prog-info  { color: rgba(255,255,255,0.6); font-size: 0.85rem; }
+    .revoir { display: flex; flex-wrap: wrap; gap: 8px; }
+    .revoir-calcul { background: rgba(255,111,179,0.18); border-radius: 12px; padding: 6px 12px; color: white; font-weight: 700; }
+    .revoir-calcul small { color: rgba(255,255,255,0.7); font-weight: 400; }
+    .op-btn.pb { background: linear-gradient(135deg, #ffe066, #fff2b0); color: #4a3b00; }
+    .problem-text.histoire { font-size: 1.3rem; line-height: 1.45; font-weight: 700; letter-spacing: 0; text-align: center; }
+    #partage { width: 100%; max-width: 340px; }
+    .partage { display: block; width: 100%; }
+    .partage line { stroke: rgba(255,255,255,0.55); stroke-width: 2.5; stroke-linecap: round; }
+    .partage rect { fill: #3a1f5c; stroke: rgba(255,255,255,0.45); stroke-width: 2; }
+    .partage .total { fill: #ff9d90; stroke: #ff9d90; }
+    .partage text { fill: white; font-family: 'Nunito', sans-serif; font-weight: 900; text-anchor: middle; }
+    .partage .total-txt { fill: #4a0f08; }
+    .partage.juste .parts rect { stroke: var(--green); }
+    .partage.corrige .parts rect { stroke: var(--yellow); }
+    .compact .problem-text:not(.histoire) { font-size: 2.2rem; }
+    /* Problemes : ecran resserre pour que la touche valider reste visible */
+    .compact .problem-card { gap: 8px; padding-top: 12px; padding-bottom: 12px; }
+    .compact .problem-text.histoire { font-size: 1.2rem; line-height: 1.35; }
+    .compact #feedback { min-height: 30px; font-size: 1.2rem; }
+    .compact #answer-input { padding: 6px; }
+    .compact .listen-btn { padding: 6px 22px; }
+    .compact .key { padding: 8px; }
+    .tables-aide { color: rgba(255,255,255,0.65); font-size: 0.95rem; }
+    .tables-nom  { color: white; font-weight: 900; }
+    .tables-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; width: 100%; }
+    .table-chip {
+      min-height: 46px;
+      background: rgba(255,255,255,0.06);
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      color: rgba(255,255,255,0.6);
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .table-chip.on { background: var(--green); border-color: var(--green); color: #003322; }
+    .tables-msg { min-height: 1.4em; color: var(--pink); font-weight: 700; font-size: 0.95rem; }
+    .tables-msg:empty { display: none; }
     .empty-devoirs { color: rgba(255,255,255,0.35); text-align: center; padding: 16px; font-style: italic; }
     #word-list, #word-list-fr { max-height: 35vh; overflow-y: auto; }
 
@@ -654,6 +701,16 @@
         <span class="op-label">Multiplication</span>
         <span class="op-sym">×</span>
       </button>
+      <button class="op-btn div" onclick="startGame('div')">
+        <span class="op-icon">🍕</span>
+        <span class="op-label">Division</span>
+        <span class="op-sym">:</span>
+      </button>
+      <button class="op-btn pb" onclick="startGame('pb')">
+        <span class="op-icon">🧩</span>
+        <span class="op-label">Petits problèmes</span>
+        <span class="op-sym">?</span>
+      </button>
       <button class="op-btn lec" onclick="startLecture()">
         <span class="op-icon">📖</span>
         <span class="op-label">Lecture</span>
@@ -688,8 +745,10 @@
     <div class="problem-card">
       <div id="op-badge" class="op-badge"></div>
       <div id="problem-text" class="problem-text"></div>
+      <div id="partage" style="display:none"></div>
+      <button class="listen-btn" id="lire-btn" onclick="lireProbleme()" style="display:none">🔊 Écouter</button>
       <div id="feedback"></div>
-      <input id="answer-input" type="number" inputmode="numeric" placeholder="?" autocomplete="off" />
+      <input id="answer-input" type="number" oninput="dessinerPartage(this.value)" inputmode="numeric" placeholder="?" autocomplete="off" />
       <div class="keypad" id="keypad">
         <button class="key" onclick="keyPress('7')">7</button>
         <button class="key" onclick="keyPress('8')">8</button>
@@ -794,6 +853,22 @@
       <button class="add-word-btn" onclick="ajouterDevoirFr()">+ Ajouter</button>
       <div id="word-list-fr"></div>
     </div>
+    <!-- Progres -->
+    <div class="parent-card">
+      <div class="parent-section-title">📈 Ses progrès</div>
+      <div id="progres"></div>
+      <button class="back-btn" id="progres-reset" style="width:100%;text-align:center" onclick="effacerProgres()">Effacer les progrès</button>
+    </div>
+    <!-- Tables connues -->
+    <div class="parent-card">
+      <div class="parent-section-title">🎯 Où en est Caly ?</div>
+      <div class="tables-aide">Coche ce qu'elle a déjà appris. Les jeux ne posent que ces calculs.</div>
+      <div class="tables-nom">Multiplications</div>
+      <div id="tables-mul" class="tables-chips"></div>
+      <div class="tables-nom">Divisions</div>
+      <div id="tables-div" class="tables-chips"></div>
+      <div id="tables-msg" class="tables-msg" role="status"></div>
+    </div>
     <div class="parent-card" style="gap:8px">
       <div class="parent-section-title">Sécurité</div>
       <button class="back-btn" style="width:100%;text-align:center" onclick="changerCode()">🔑 Changer le code PIN</button>
@@ -868,12 +943,7 @@
     subDeux:    () => {                                                             // 67 - 24 (sans emprunt)
       const d = rand(3, 9), u = rand(2, 9);
       return [d * 10 + u, rand(1, d - 1) * 10 + rand(1, u)];
-    },
-    // --- Multiplications (dans les deux sens : 6 x 5 ou 5 x 6) ---
-    mul2:       () => melange(rand(1, 10), 2),
-    mul5:       () => melange(rand(1, 10), 5),
-    mul10:      () => melange(rand(1, 10), 10),
-    mul20:      () => [rand(2, 5), 20]                                              // 3 x 20
+    }
   };
 
   function melange(a, b) { return Math.random() < 0.5 ? [a, b] : [b, a]; }
@@ -883,12 +953,75 @@
     add: ['addTable', 'addDouble', 'addTable', 'addDizaine', 'addDizaine',
           'addPlusDiz', 'addUnite', 'addPlusDiz', 'addUnite', 'addDeux'],
     sub: ['subTable', 'subMoitie', 'subTable', 'subDizaine', 'subCent',
-          'subMoinsDiz', 'subUnite', 'subMoinsDiz', 'subUnite', 'subDeux'],
-    mul: ['mul10', 'mul2', 'mul5', 'mul10', 'mul2',
-          'mul5', 'mul2', 'mul5', 'mul10', 'mul20']
+          'subMoinsDiz', 'subUnite', 'subMoinsDiz', 'subUnite', 'subDeux']
   };
 
+  // ===== TABLES CONNUES (reglage dans l'Espace parent) =====
+  const TABLES_KEY    = 'caly-tables';
+  const TABLES_CHOIX  = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const TABLES_DEFAUT = { mul: [2, 5, 10], div: [2, 10] };
+
+  function getTables(op) {
+    let choix = [];
+    try { choix = JSON.parse(localStorage.getItem(TABLES_KEY) || '{}')[op] || []; } catch (e) {}
+    choix = TABLES_CHOIX.filter(t => choix.indexOf(t) !== -1);
+    return choix.length ? choix : TABLES_DEFAUT[op].slice();
+  }
+
+  function basculerTable(op, table) {
+    const tous  = { mul: getTables('mul'), div: getTables('div') };
+    const actif = tous[op].indexOf(table) !== -1;
+    const msg   = document.getElementById('tables-msg');
+    if (actif && tous[op].length === 1) {
+      msg.textContent = 'Garde au moins une table cochée.';
+      return;
+    }
+    msg.textContent = '';
+    tous[op] = actif ? tous[op].filter(t => t !== table) : tous[op].concat(table);
+    localStorage.setItem(TABLES_KEY, JSON.stringify(tous));
+    renderTables();
+  }
+
+  function renderTables() {
+    ['mul', 'div'].forEach(op => {
+      const connues = getTables(op);
+      document.getElementById('tables-' + op).innerHTML = TABLES_CHOIX.map(t => {
+        const on = connues.indexOf(t) !== -1;
+        return `<button class="table-chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="basculerTable('${op}', ${t})">${op === 'mul' ? '×' : ':'} ${t}</button>`;
+      }).join('');
+    });
+  }
+
+  function melangerListe(liste) {
+    for (let i = liste.length - 1; i > 0; i--) {
+      const j = rand(0, i);
+      [liste[i], liste[j]] = [liste[j], liste[i]];
+    }
+    return liste;
+  }
+
+  // 10 calculs differents, repartis entre les tables cochees
+  function genPartieTables(op) {
+    const tables = melangerListe(getTables(op));
+    // Le facteur 1 est trop facile : il ne sert que s'il manque des calculs
+    const pioches = tables.map(() => [1].concat(melangerListe([2, 3, 4, 5, 6, 7, 8, 9, 10])));
+    const vus = {}, partie = [];
+    for (let i = 0; partie.length < TOTAL; i++) {
+      const t = tables[i % tables.length];
+      const n = pioches[i % tables.length].pop();
+      if (n === undefined) continue;
+      const cle = op === 'div' ? t + ':' + n : Math.min(t, n) + 'x' + Math.max(t, n);
+      if (vus[cle]) continue;
+      vus[cle] = true;
+      const [a, b] = op === 'div' ? [t * n, t] : melange(n, t);
+      partie.push({ a, b, answer: op === 'div' ? n : t * n, sym: op === 'div' ? ':' : '×', facile: n <= 5 || n === 10 });
+    }
+    // Les plus faciles d'abord
+    return partie.filter(q => q.facile).concat(partie.filter(q => !q.facile));
+  }
+
   function genPartie(op) {
+    if (op === 'mul' || op === 'div') return genPartieTables(op);
     const vus = {};
     return PARTIES[op].map(type => {
       let a, b, cle;
@@ -899,21 +1032,153 @@
       } while (vus[cle]);
       vus[cle] = true;
       if (op === 'add') return { a, b, answer: a + b, sym: '+' };
-      if (op === 'sub') return { a, b, answer: a - b, sym: '−' };
-      return { a, b, answer: a * b, sym: '×' };
+      return { a, b, answer: a - b, sym: '−' };
     });
   }
 
+  // ===== PETITS PROBLEMES =====
+  const NB_PROBLEMES = 5;   // il y a du texte a lire : parties plus courtes
+  const PROBLEMES = {
+    add: [
+      (a, b) => `Caly a ${a} billes. Elle en gagne ${b}. Combien de billes a-t-elle maintenant ?`,
+      (a, b) => `Il y a ${a} enfants dans le bus. ${b} enfants montent. Combien d'enfants y a-t-il maintenant ?`,
+      (a, b) => `Caly a ${a} livres. Mamie lui donne ${b} livres. Combien de livres a-t-elle en tout ?`,
+      (a, b) => `Dans le pré, il y a ${a} licornes roses et ${b} licornes bleues. Combien de licornes y a-t-il en tout ?`
+    ],
+    sub: [
+      (a, b) => `Caly a ${a} bonbons. Elle en mange ${b}. Combien de bonbons lui reste-t-il ?`,
+      (a, b) => `Il y a ${a} oiseaux sur un arbre. ${b} oiseaux s'envolent. Combien d'oiseaux reste-t-il ?`,
+      (a, b) => `Caly a ${a} euros. Elle achète un jeu à ${b} euros. Combien d'euros lui reste-t-il ?`,
+      (a, b) => `Tom a ${a} cartes. Caly a ${b} cartes de moins que Tom. Combien de cartes a Caly ?`
+    ],
+    mul: [
+      (a, b) => `Caly a ${a} boîtes. Dans chaque boîte, il y a ${b} crayons. Combien de crayons a-t-elle en tout ?`,
+      (a, b) => `Mamie achète ${a} sachets. Dans chaque sachet, il y a ${b} bonbons. Combien de bonbons y a-t-il en tout ?`,
+      (a, b) => `Caly fait ${a} bouquets. Dans chaque bouquet, elle met ${b} fleurs. Combien de fleurs utilise-t-elle ?`
+    ],
+    div: [
+      (a, b) => `Caly partage ${a} bonbons entre ${b} enfants. Chacun en reçoit autant. Combien de bonbons reçoit chaque enfant ?`,
+      (a, b) => `Papa range ${a} crayons dans ${b} boîtes. Il en met autant dans chaque boîte. Combien de crayons y a-t-il dans une boîte ?`,
+      (a, b) => `Caly met ${a} fleurs dans ${b} vases. Elle en met autant dans chaque vase. Combien de fleurs y a-t-il dans un vase ?`
+    ]
+  };
+
+  function genProblemes() {
+    const types = melangerListe(['add', 'sub', 'mul', 'div', pick(['add', 'sub'])]);
+    const reserve = {};
+    return types.map(type => {
+      reserve[type] = reserve[type] || melangerListe(PROBLEMES[type].slice());
+      const phrase = reserve[type].pop();   // jamais deux fois la meme histoire
+      let a, b, answer, sym;
+      if (type === 'add')      { a = rand(5, 20);  b = rand(2, 9); answer = a + b; sym = '+'; }
+      else if (type === 'sub') { a = rand(10, 20); b = rand(2, 9); answer = a - b; sym = '−'; }
+      else {
+        // Seulement les tables cochees dans l'Espace parent
+        const t = pick(getTables(type)), n = rand(2, 10);
+        if (type === 'mul') { a = n;     b = t; answer = n * t; sym = '×'; }
+        else                { a = t * n; b = t; answer = n;     sym = ':'; }
+      }
+      return { a, b, answer, sym, texte: phrase(a, b) };
+    });
+  }
+
+  // Lecture lente, phrase par phrase, avec une petite pause entre les phrases
+  const VITESSE_PROBLEME = 0.65;   // 1 = vitesse normale
+  const PAUSE_PHRASE     = 700;    // en millisecondes
+  let lectureNo = 0;
+
+  function lireProbleme() {
+    const q = questions[current];
+    if (!q || !q.texte || !window.speechSynthesis) return;
+    const no      = ++lectureNo;
+    const phrases = q.texte.match(/[^.?!]+[.?!]+/g) || [q.texte];
+    // On s'arrete si Caly a repondu, change de question ou quitte le jeu
+    const continuer = () => no === lectureNo && questions[current] === q &&
+      !document.getElementById('answer-input').disabled &&
+      document.getElementById('game-screen').classList.contains('active');
+    const lire = i => {
+      if (i >= phrases.length || !continuer()) return;
+      const utt = new SpeechSynthesisUtterance(phrases[i].trim());
+      utt.lang  = 'fr-FR';
+      utt.rate  = VITESSE_PROBLEME;
+      utt.pitch = 1.1;
+      utt.onend = () => setTimeout(() => lire(i + 1), PAUSE_PHRASE);
+      window.speechSynthesis.speak(utt);
+    };
+    window.speechSynthesis.cancel();
+    lire(0);
+  }
+
+  // ===== PROGRES (visibles dans l'Espace parent) =====
+  const PROGRES_KEY = 'caly-progres';
+  const PROGRES_OPS = { add: '🌸 Addition', sub: '🔮 Soustraction', mul: '⭐ Multiplication', div: '🍕 Division', pb: '🧩 Problèmes', exo: '🎯 Syllabes' };
+
+  function getProgres() {
+    let p = {};
+    try { p = JSON.parse(localStorage.getItem(PROGRES_KEY) || '{}') || {}; } catch (e) {}
+    return { parties: Array.isArray(p.parties) ? p.parties : [], rates: p.rates || {} };
+  }
+  function saveProgres(p) { try { localStorage.setItem(PROGRES_KEY, JSON.stringify(p)); } catch (e) {} }
+
+  function noterPartie(op, points, sur) {
+    const p = getProgres();
+    p.parties.push({ d: Date.now(), op, s: points, t: sur });
+    p.parties = p.parties.slice(-300);
+    saveProgres(p);
+  }
+
+  // Un calcul rate reste "a revoir" jusqu'a deux bonnes reponses de suite
+  function noterReponse(q, juste) {
+    const p = getProgres();
+    const inverse = q.sym === '×' && !q.texte && q.a > q.b;   // 5 x 6 et 6 x 5 = le meme
+    const cle = (q.texte ? '🧩 ' : '') + (inverse ? `${q.b} × ${q.a}` : `${q.a} ${q.sym} ${q.b}`);
+    const r = p.rates[cle];
+    if (!juste) p.rates[cle] = { n: (r ? r.n : 0) + 1, ok: 0, d: Date.now() };
+    else if (r) { if (++r.ok >= 2) delete p.rates[cle]; }
+    else return;
+    const cles = Object.keys(p.rates);
+    if (cles.length > 100) delete p.rates[cles.sort((x, y) => p.rates[x].d - p.rates[y].d)[0]];
+    saveProgres(p);
+  }
+
+  function renderProgres() {
+    const p = getProgres();
+    const lignes = Object.keys(PROGRES_OPS).map(op => {
+      const jeux = p.parties.filter(x => x.op === op);
+      if (!jeux.length) return '';
+      const recents = jeux.slice(-5);
+      const moy = Math.round(recents.reduce((n, x) => n + x.s / x.t, 0) / recents.length * 100);
+      return `<div class="prog-ligne"><div class="prog-tete"><span>${PROGRES_OPS[op]}</span><span>${moy} %</span></div>` +
+        `<div class="prog-barre"><div style="width:${moy}%"></div></div>` +
+        `<div class="prog-info">${jeux.length} partie${jeux.length > 1 ? 's' : ''} · dernière le ${new Date(jeux[jeux.length - 1].d).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })}</div></div>`;
+    }).join('');
+    const rates = Object.keys(p.rates).sort((x, y) => p.rates[y].n - p.rates[x].n || p.rates[y].d - p.rates[x].d).slice(0, 10);
+    document.getElementById('progres').innerHTML =
+      (lignes ? '<div class="tables-aide">Bonnes réponses du premier coup, sur les 5 dernières parties.</div>' + lignes
+              : '<div class="empty-devoirs">Aucune partie terminée pour l\'instant</div>') +
+      (rates.length ? '<div class="tables-nom">À revoir</div><div class="revoir">' + rates.map(c =>
+        `<span class="revoir-calcul">${escHtml(c)}${p.rates[c].n > 1 ? ` <small>raté ${p.rates[c].n} fois</small>` : ''}</span>`).join('') + '</div>' : '');
+    document.getElementById('progres-reset').style.display = lignes || rates.length ? '' : 'none';
+  }
+
+  function effacerProgres() {
+    if (!confirm('Effacer tous les progrès de Caly sur ce téléphone ?')) return;
+    localStorage.removeItem(PROGRES_KEY);
+    renderProgres();
+  }
+
+  let nbQuestions = TOTAL;
   let minuteur  = null;   // passage automatique a la question suivante
 
   function startGame(op) {
     clearTimeout(minuteur);
     currentOp = op;
-    questions = genPartie(op);
+    questions = op === 'pb' ? genProblemes() : genPartie(op);
+    nbQuestions = questions.length;
     questions.forEach((q, i) => { q.idx = i; });
     current   = 0;
     score     = 0;
-    answered  = Array(TOTAL).fill(null);
+    answered  = Array(nbQuestions).fill(null);
     showScreen('game-screen');
     renderDots();
     loadQuestion();
@@ -929,26 +1194,56 @@
     document.getElementById('suivant-btn').style.display = 'none';
 
     const badge  = document.getElementById('op-badge');
-    const labels = { add: '➕ Addition', sub: '➖ Soustraction', mul: '✖️ Multiplication' };
+    const labels = { add: '➕ Addition', sub: '➖ Soustraction', mul: '✖️ Multiplication', div: '➗ Division', pb: '🧩 Problème' };
     badge.textContent = labels[currentOp];
     badge.className   = `op-badge ${currentOp}`;
 
-    document.getElementById('problem-text').innerHTML =
+    const pt = document.getElementById('problem-text');
+    pt.classList.toggle('histoire', !!q.texte);
+    document.getElementById('game-screen').classList.toggle('compact', !!q.texte || currentOp === 'div');
+    dessinerPartage('');
+    if (q.texte) pt.textContent = q.texte;
+    else pt.innerHTML =
       `${q.a} ${q.sym} ${q.b} = <span class="question-mark">?</span>`;
+    document.getElementById('lire-btn').style.display = q.texte ? '' : 'none';
 
     updateScore();
     renderDots();
     inp.focus();
   }
 
+  // ===== PARTAGE EN BRANCHES (divisions) =====
+  // Le nombre dans un carre, une branche par part. "valeur" s'ecrit au bout de chaque branche.
+  function dessinerPartage(valeur, etat) {
+    const el = document.getElementById('partage');
+    const q  = questions[current];
+    const visible = !!q && currentOp === 'div';
+    el.style.display = visible ? '' : 'none';
+    if (!visible) return;
+    const L = 320, pas = L / q.b, w = Math.min(46, pas - 4), taille = q.b > 6 ? 16 : 20;
+    let traits = '', parts = '';
+    for (let i = 0; i < q.b; i++) {
+      const x = pas * (i + 0.5);
+      traits += `<line x1="${L / 2}" y1="38" x2="${x}" y2="80" />`;
+      parts  += `<rect x="${x - w / 2}" y="80" width="${w}" height="32" rx="7" />` +
+                `<text x="${x}" y="${96 + taille * 0.36}" font-size="${taille}">${valeur === '' ? '?' : Number(valeur)}</text>`;
+    }
+    el.innerHTML = `<svg viewBox="0 0 ${L} 114" class="partage ${etat || ''}" role="img" aria-label="${q.a} partagé en ${q.b}">` +
+      `<g class="branches">${traits}</g><rect class="total" x="${L / 2 - 32}" y="2" width="64" height="38" rx="7" />` +
+      `<text class="total-txt" x="${L / 2}" y="29" font-size="24">${q.a}</text><g class="parts">${parts}</g></svg>`;
+  }
+
   function keyPress(digit) {
     const inp = document.getElementById('answer-input');
     if (inp.disabled || inp.value.length >= 4) return;
     inp.value += digit;
+    dessinerPartage(inp.value);
   }
   function keyDel() {
     const inp = document.getElementById('answer-input');
-    if (!inp.disabled) inp.value = inp.value.slice(0, -1);
+    if (inp.disabled) return;
+    inp.value = inp.value.slice(0, -1);
+    dessinerPartage(inp.value);
   }
 
   function checkAnswer() {
@@ -958,13 +1253,15 @@
     const val = parseInt(inp.value, 10);
     const q   = questions[current];
     inp.disabled = true;
+    if (!q.revision) noterReponse(q, val === q.answer);
+    dessinerPartage(q.answer, val === q.answer ? 'juste' : 'corrige');
 
     if (val === q.answer) {
       inp.classList.add('correct');
       if (!q.revision) score++;   // le score compte les premiers essais
       answered[q.idx] = 'correct';
       const msg = pick(['Bravo !', 'Super !', 'Excellent !', 'Parfait !', 'Génial !']);
-      fb.textContent = msg + ' 🌟';
+      fb.textContent = msg + (q.texte ? ` ${q.a} ${q.sym} ${q.b} = ${q.answer}` : '') + ' 🌟';
       fb.className = 'correct';
       confetti();
       speak(msg);
@@ -976,7 +1273,7 @@
       if (!q.revision) {
         answered[q.idx] = 'wrong';
         // Le calcul rate est repose une fois en fin de partie
-        questions.push({ a: q.a, b: q.b, answer: q.answer, sym: q.sym, idx: q.idx, revision: true });
+        questions.push(Object.assign({}, q, { revision: true }));
       }
       // La bonne reponse reste affichee jusqu'a ce que Caly appuie sur Suivant
       document.getElementById('keypad').style.display      = 'none';
@@ -1006,7 +1303,7 @@
     el.innerHTML = '';
     const actif = questions[current] ? questions[current].idx : -1;
     const enCours = !document.getElementById('answer-input').disabled;
-    for (let i = 0; i < TOTAL; i++) {
+    for (let i = 0; i < nbQuestions; i++) {
       const d = document.createElement('div');
       d.className = 'dot' +
         (i === actif && enCours    ? ' current' :
@@ -1023,7 +1320,8 @@
 
   function showResult() {
     showScreen('result-screen');
-    const pct = score / TOTAL;
+    const pct = score / nbQuestions;
+    noterPartie(currentOp, score, nbQuestions);
     let emoji, title, sub;
     if (pct === 1)       { emoji = '🏆'; title = 'PARFAIT ! Caly est une championne !'; sub = 'Score parfait ! Incroyable ! 🎉'; }
     else if (pct >= 0.8) { emoji = '🦄'; title = 'Excellent travail, Caly !';           sub = 'Encore un peu et tu auras tout juste !'; }
@@ -1033,7 +1331,7 @@
     if (pct < 1 && answered.every(r => r === 'correct')) sub = 'Et tu as corrigé toutes tes erreurs ! 👏';
     document.getElementById('result-emoji').textContent = emoji;
     document.getElementById('result-title').textContent  = title;
-    document.getElementById('star-row').textContent      = score + ' / ' + TOTAL;
+    document.getElementById('star-row').textContent      = score + ' / ' + nbQuestions;
     document.getElementById('result-score').textContent  = sub;
     if (pct >= 0.8) confetti(80);
     setTimeout(function() { speak(title + '. ' + sub); }, 600);
@@ -1044,7 +1342,7 @@
     else if (currentOp === 'lec') startLecture();
     else                          startGame(currentOp);
   }
-  function goHome()  { clearTimeout(minuteur); showScreen('home-screen'); updateDevoirsButton(); updateDevoirsButtonFr(); }
+  function goHome()  { clearTimeout(minuteur); if (window.speechSynthesis) window.speechSynthesis.cancel(); showScreen('home-screen'); updateDevoirsButton(); updateDevoirsButtonFr(); }
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1140,6 +1438,9 @@
   }
 
   function renderParentPanel() {
+    document.getElementById('tables-msg').textContent = '';
+    renderTables();
+    renderProgres();
     renderWordList('word-list',    getDevoirs(),   'supprimerDevoir');
     renderWordList('word-list-fr', getDevoirsFr(), 'supprimerDevoirFr');
   }
@@ -1669,6 +1970,7 @@
   function showExoResult() {
     showScreen('result-screen');
     var pct = exoScore / EXO_TOTAL;
+    noterPartie('exo', exoScore, EXO_TOTAL);
     var emoji, title, stars;
     if      (pct === 1)  { emoji = '🏆'; title = 'PARFAIT ! Caly est une championne !'; stars = '⭐⭐⭐'; }
     else if (pct >= 0.8) { emoji = '🦄'; title = 'Excellent travail, Caly !';           stars = '⭐⭐⭐'; }
