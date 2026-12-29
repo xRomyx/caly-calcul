@@ -74,43 +74,73 @@
     .screen { display: none; flex-direction: column; align-items: center; gap: 20px; }
     .screen.active { display: flex; }
 
-    .title {
-      font-size: clamp(2rem, 6vw, 3rem);
-      font-weight: 900;
-      background: linear-gradient(135deg, var(--pink), var(--purple), var(--blue));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-align: center;
-      line-height: 1.2;
-      filter: drop-shadow(0 0 12px rgba(179,107,255,0.6));
-    }
+    /* ===== ACCUEIL ===== */
+    #home-screen { gap: 14px; }
+    .accueil { display: flex; align-items: center; gap: 14px; width: 100%; }
+    .licorne svg { display: block; width: 100%; }
+    .accueil .licorne { width: 92px; flex-shrink: 0; }
+    .accueil-titre { color: white; font-size: 1.9rem; font-weight: 900; line-height: 1.15; }
+    .accueil-mot   { color: #dccbf0; font-size: 1.05rem; line-height: 1.35; }
 
-    .subtitle {
-      color: rgba(255,255,255,0.7);
-      font-size: 1.1rem;
-      text-align: center;
-    }
-
-    .btn-group { display: flex; flex-direction: column; gap: 14px; width: 100%; }
-    .op-btn {
-      border: none; border-radius: var(--radius);
-      padding: 18px 24px;
-      font-family: 'Nunito', sans-serif;
-      font-size: 1.3rem;
-      font-weight: 900;
+    .theme { width: 100%; }
+    .theme h2, .collection-pages h2 { color: white; font-size: 1.1rem; font-weight: 900; margin: 0 0 6px 4px; }
+    .theme.calcul  { --fond: #ff8cc3; --encre: #4d0029; }
+    .theme.lecture { --fond: #7fc8ff; --encre: #00294d; }
+    .theme.devoirs { --fond: #c79aff; --encre: #2b0a55; }
+    .jeux { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(140px, 40%), 1fr)); gap: 8px; }
+    .jeu {
+      display: flex; align-items: center; gap: 8px;
+      min-height: 56px; padding: 6px 10px;
+      background: var(--fond); color: var(--encre);
+      border: none; border-radius: 18px;
+      font-family: 'Nunito', sans-serif; font-size: 1.02rem; font-weight: 900; text-align: left;
       cursor: pointer;
-      display: flex; align-items: center; gap: 14px;
-      transition: transform 0.15s, box-shadow 0.15s;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      transition: transform 0.12s;
     }
-    .op-btn:hover  { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 28px rgba(0,0,0,0.4); }
-    .op-btn:active { transform: scale(0.97); }
-    .op-btn.add  { background: linear-gradient(135deg, #ff6fb3, #ff9de0); color: #5a0030; }
-    .op-btn.sub  { background: linear-gradient(135deg, #b36bff, #d09fff); color: #2a005a; }
-    .op-btn.mul  { background: linear-gradient(135deg, #6bbfff, #a8d8ff); color: #002a5a; }
-    .op-icon { font-size: 1.8rem; }
-    .op-label { flex: 1; }
-    .op-sym { font-size: 1.5rem; opacity: 0.8; }
+    .jeu:active { transform: scale(0.96); }
+    .jeu.large  { grid-column: 1 / -1; }
+    .jeu-signe  { width: 30px; flex-shrink: 0; text-align: center; font-size: 1.5rem; line-height: 1; }
+    .theme.devoirs .jeu-signe { font-size: 1.05rem; }
+    .jeu:focus-visible, .vers-collection:focus-visible, .parent-unlock:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+
+    .vers-collection {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; min-height: 52px; padding: 6px 16px 6px 10px;
+      background: #2b1249; color: white;
+      border: 2px solid rgba(255,255,255,0.35); border-radius: 18px;
+      font-family: 'Nunito', sans-serif; font-size: 1.02rem; font-weight: 900; text-align: left;
+      cursor: pointer;
+    }
+    #collection-apercu { width: 30px; text-align: center; font-size: 1.5rem; }
+    #collection-compte { margin-left: auto; color: #dccbf0; }
+
+    .title { color: white; font-weight: 900; text-align: center; }
+
+    /* ===== AUTOCOLLANTS ===== */
+    .collection-pages { display: flex; flex-direction: column; gap: 20px; width: 100%; padding-bottom: 20px; }
+    .album { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .autocollant, .a-trouver { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 50%; }
+    .autocollant { background: white; font-size: 2.3rem; }
+    .a-trouver   { border: 2px dashed rgba(255,255,255,0.3); color: rgba(255,255,255,0.45); font-size: 1.4rem; font-weight: 900; }
+    #recompense  { display: flex; align-items: center; justify-content: center; gap: 14px; color: white; font-size: 1.1rem; font-weight: 900; }
+    #recompense .autocollant { width: 72px; font-size: 2.6rem; animation: coller 0.5s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+    @keyframes coller { from { transform: scale(2.4) rotate(-25deg); opacity: 0; } }
+
+    .fin-licorne { position: relative; width: 132px; }
+    .fin-licorne .licorne { animation: sauter 0.55s 3 ease-out; }
+    @keyframes sauter { 50% { transform: translateY(-16px); } }
+    .fin-licorne .result-emoji { position: absolute; right: -14px; bottom: -6px; font-size: 2.6rem; }
+
+    /* Fond calme pendant les jeux : rien ne bouge derriere le travail */
+    body.calme .floatie { display: none; }
+    body.calme .star    { animation: none; opacity: 0.25; }
+    /* Sur telephone, il n'y a pas de marge pour elles : elles passeraient derriere le texte */
+    @media (max-width: 700px) { .floatie { display: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .star { animation: none; opacity: 0.4; }
+      .floatie, .fin-licorne .licorne, #recompense .autocollant, .result-emoji { animation: none; }
+    }
+
 
     .score-bar {
       width: 100%;
@@ -306,7 +336,6 @@
     }
 
     /* ===== LECTURE ===== */
-    .op-btn.lec { background: linear-gradient(135deg, #ffb347, #ffdd88); color: #4a2800; }
 
     .lecture-card {
       background: var(--card);
@@ -444,10 +473,6 @@
         padding-bottom: max(10px, env(safe-area-inset-bottom));
         justify-content: space-evenly;
       }
-      .btn-group { gap: 6px; }
-
-      .title { font-size: clamp(1.8rem, 8vw, 2.4rem); }
-
       .score-bar { padding: 8px 14px; font-size: 0.9rem; }
       .lec-progress { font-size: 0.8rem; }
 
@@ -470,21 +495,16 @@
       .exo-btns { gap: 12px; }
       .exo-btn  { width: 80px; height: 80px; font-size: 2.2rem; }
 
-      .op-btn { padding: 9px 18px; font-size: 1.15rem; }
-
       .lu-btn, .replay-btn { padding: 14px 30px; font-size: 1.1rem; }
 
-      .result-emoji { font-size: 4rem; }
       .star-row     { font-size: 3rem; }
     }
 
     /* ===== DEVOIRS ===== */
-    .op-btn.dev { background: linear-gradient(135deg, #6be8ff, #0099cc); color: #002233; }
-    .op-btn.div { background: linear-gradient(135deg, #ff7a6b, #ffb3a7); color: #4a0f08; }
     .parent-unlock {
       background: transparent;
       border: none;
-      color: rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.6);
       font-family: 'Nunito', sans-serif;
       font-size: 0.85rem;
       font-weight: 700;
@@ -493,7 +513,7 @@
       transition: color 0.2s;
       letter-spacing: 1px;
     }
-    .parent-unlock:hover { color: rgba(255,255,255,0.5); }
+    .parent-unlock:hover { color: white; }
 
     /* PIN */
     .pin-dots { display: flex; gap: 18px; justify-content: center; }
@@ -585,7 +605,6 @@
     .revoir { display: flex; flex-wrap: wrap; gap: 8px; }
     .revoir-calcul { background: rgba(255,111,179,0.18); border-radius: 12px; padding: 6px 12px; color: white; font-weight: 700; }
     .revoir-calcul small { color: rgba(255,255,255,0.7); font-weight: 400; }
-    .op-btn.pb { background: linear-gradient(135deg, #ffe066, #fff2b0); color: #4a3b00; }
     .problem-text.histoire { font-size: 1.3rem; line-height: 1.45; font-weight: 700; letter-spacing: 0; text-align: center; }
     #partage { width: 100%; max-width: 340px; }
     .partage { display: block; width: 100%; }
@@ -598,7 +617,6 @@
     .partage.corrige .parts rect { stroke: var(--yellow); }
     .compact .problem-text:not(.histoire) { font-size: 2.2rem; }
     /* Mots eclair */
-    .op-btn.ecl { background: linear-gradient(135deg, #d9bfff, #f6edff); color: #35105e; }
     .ecl-mot { min-height: 130px; display: flex; align-items: center; justify-content: center; text-align: center; color: white; font-weight: 900; font-size: clamp(2.8rem, 14vw, 4.5rem); }
     .ecl-mot.consigne { font-size: 1.3rem; font-weight: 700; line-height: 1.45; }
     .ecl-mot.parole { font-size: 2rem; color: var(--yellow); }
@@ -653,7 +671,6 @@
     }
 
     /* ===== MODE EXERCICE ===== */
-    .op-btn.exo { background: linear-gradient(135deg, #6bff9e, #00e57a); color: #003320; }
 
     .exo-question {
       font-size: 1.3rem;
@@ -700,61 +717,53 @@
 
   <!-- Écran 1 : Accueil -->
   <div id="home-screen" class="screen active">
-    <div class="title">Les Jeux<br>de Caly 🦄</div>
-    <div class="subtitle">Choisis une activité ✨</div>
-    <div class="btn-group">
-      <button class="op-btn add" onclick="startGame('add')">
-        <span class="op-icon">🌸</span>
-        <span class="op-label">Addition</span>
-        <span class="op-sym">+</span>
-      </button>
-      <button class="op-btn sub" onclick="startGame('sub')">
-        <span class="op-icon">🔮</span>
-        <span class="op-label">Soustraction</span>
-        <span class="op-sym">−</span>
-      </button>
-      <button class="op-btn mul" onclick="startGame('mul')">
-        <span class="op-icon">⭐</span>
-        <span class="op-label">Multiplication</span>
-        <span class="op-sym">×</span>
-      </button>
-      <button class="op-btn div" onclick="startGame('div')">
-        <span class="op-icon">🍕</span>
-        <span class="op-label">Division</span>
-        <span class="op-sym">:</span>
-      </button>
-      <button class="op-btn pb" onclick="startGame('pb')">
-        <span class="op-icon">🧩</span>
-        <span class="op-label">Petits problèmes</span>
-        <span class="op-sym">?</span>
-      </button>
-      <button class="op-btn lec" onclick="startLecture()">
-        <span class="op-icon">📖</span>
-        <span class="op-label">Lecture</span>
-        <span class="op-sym">A</span>
-      </button>
-      <button class="op-btn ecl" onclick="startEclair()">
-        <span class="op-icon">⚡</span>
-        <span class="op-label">Mots éclair</span>
-        <span class="op-sym">👀</span>
-      </button>
-      <button class="op-btn exo" onclick="startExercice()">
-        <span class="op-icon">🎯</span>
-        <span class="op-label">Exercice syllabes</span>
-        <span class="op-sym">?</span>
-      </button>
-      <button class="op-btn dev" id="devoirs-btn" onclick="startDevoirs()" style="display:none">
-        <span class="op-icon">📚</span>
-        <span class="op-label">Devoirs</span>
-        <span class="op-sym">NL</span>
-      </button>
-      <button class="op-btn lec" id="devoirs-fr-btn" onclick="startDevoirsFr()" style="display:none">
-        <span class="op-icon">📖</span>
-        <span class="op-label">Devoirs</span>
-        <span class="op-sym">FR</span>
-      </button>
+    <div class="accueil">
+      <div class="licorne" id="licorne-accueil"></div>
+      <div>
+        <h1 class="accueil-titre" id="accueil-titre">Bonjour Caly !</h1>
+        <p class="accueil-mot" id="accueil-mot">On joue à quoi ?</p>
+      </div>
     </div>
+
+    <section class="theme calcul">
+      <h2>Calcul</h2>
+      <div class="jeux">
+        <button class="jeu" onclick="startGame('add')"><span class="jeu-signe">+</span>Addition</button>
+        <button class="jeu" onclick="startGame('sub')"><span class="jeu-signe">−</span>Soustraction</button>
+        <button class="jeu" onclick="startGame('mul')"><span class="jeu-signe">×</span>Multiplication</button>
+        <button class="jeu" onclick="startGame('div')"><span class="jeu-signe">:</span>Division</button>
+        <button class="jeu large" onclick="startGame('pb')"><span class="jeu-signe">🧩</span>Petits problèmes</button>
+      </div>
+    </section>
+
+    <section class="theme lecture">
+      <h2>Lecture</h2>
+      <div class="jeux">
+        <button class="jeu" onclick="startLecture()"><span class="jeu-signe">📖</span>Lire des mots</button>
+        <button class="jeu" onclick="startEclair()"><span class="jeu-signe">⚡</span>Mots éclair</button>
+        <button class="jeu large" onclick="startExercice()"><span class="jeu-signe">👏</span>Compter les syllabes</button>
+      </div>
+    </section>
+
+    <section class="theme devoirs" id="theme-devoirs" style="display:none">
+      <h2>Devoirs</h2>
+      <div class="jeux">
+        <button class="jeu" id="devoirs-btn" onclick="startDevoirs()" style="display:none"><span class="jeu-signe">NL</span>Néerlandais</button>
+        <button class="jeu" id="devoirs-fr-btn" onclick="startDevoirsFr()" style="display:none"><span class="jeu-signe">FR</span>Français</button>
+      </div>
+    </section>
+
+    <button class="vers-collection" onclick="ouvrirCollection()"><span id="collection-apercu"></span><span>Mes autocollants</span><span id="collection-compte"></span></button>
     <button class="parent-unlock" onclick="ouvrirParent()">🔒 Espace parent</button>
+  </div>
+
+  <!-- Collection d'autocollants -->
+  <div id="collection-screen" class="screen">
+    <div class="score-bar">
+      <button class="back-btn" onclick="goHome()">← Retour</button>
+      <div class="lec-progress" id="collection-total"></div>
+    </div>
+    <div id="collection-pages" class="collection-pages"></div>
   </div>
 
   <!-- Écran 2 : Jeu -->
@@ -906,6 +915,13 @@
       <div id="tables-div" class="tables-chips"></div>
       <div id="tables-msg" class="tables-msg" role="status"></div>
     </div>
+    <!-- Reglage Mots eclair -->
+    <div class="parent-card">
+      <div class="parent-section-title">⚡ Mots éclair</div>
+      <div class="tables-nom">Temps d'affichage du mot</div>
+      <div id="ecl-durees" class="tables-chips"></div>
+      <div id="ecl-duree-aide" class="tables-aide"></div>
+    </div>
     <div class="parent-card" style="gap:8px">
       <div class="parent-section-title">Sécurité</div>
       <button class="back-btn" style="width:100%;text-align:center" onclick="changerCode()">🔑 Changer le code PIN</button>
@@ -926,10 +942,11 @@
 
   <!-- Écran 3 : Résultat -->
   <div id="result-screen" class="screen">
-    <div id="result-emoji" class="result-emoji"></div>
+    <div class="fin-licorne"><div class="licorne" id="licorne-fin"></div><div id="result-emoji" class="result-emoji"></div></div>
     <div id="result-title" class="result-title"></div>
     <div id="star-row" class="star-row"></div>
     <div id="result-score" class="result-score"></div>
+    <div id="recompense"></div>
     <button class="replay-btn" onclick="replay()">🔄 Rejouer !</button>
     <button class="back-btn" onclick="goHome()">🏠 Menu principal</button>
   </div>
@@ -938,7 +955,7 @@
 
 <script>
   // Init
-  document.addEventListener('DOMContentLoaded', function() { updateDevoirsButton(); updateDevoirsButtonFr(); });
+  document.addEventListener('DOMContentLoaded', function() { saluer(); updateDevoirsButton(); updateDevoirsButtonFr(); });
 
   // Étoiles de fond
   const starsEl = document.getElementById('stars');
@@ -1191,7 +1208,7 @@
       const moy = Math.round(recents.reduce((n, x) => n + x.s / x.t, 0) / recents.length * 100);
       return `<div class="prog-ligne"><div class="prog-tete"><span>${PROGRES_OPS[op]}</span><span>${moy} %</span></div>` +
         `<div class="prog-barre"><div style="width:${moy}%"></div></div>` +
-        `<div class="prog-info">${jeux.length} partie${jeux.length > 1 ? 's' : ''} · dernière le ${new Date(jeux[jeux.length - 1].d).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })}${op === 'ecl' ? ' · mot affiché ' + eclairSecondes(getEclairNiveau()) : ''}</div></div>`;
+        `<div class="prog-info">${jeux.length} partie${jeux.length > 1 ? 's' : ''} · dernière le ${new Date(jeux[jeux.length - 1].d).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })}${op === 'ecl' ? ' · mot affiché ' + eclairSecondes(eclairDuree()) : ''}</div></div>`;
     }).join('');
     const rates = Object.keys(p.rates).sort((x, y) => p.rates[y].n - p.rates[x].n || p.rates[y].d - p.rates[x].d).slice(0, 10);
     document.getElementById('progres').innerHTML =
@@ -1281,7 +1298,32 @@
     const n = parseInt(localStorage.getItem(ECLAIR_KEY), 10);
     return n >= 0 && n < ECLAIR_VITESSES.length ? n : 0;
   }
-  function eclairSecondes(niveau) { return String(ECLAIR_VITESSES[niveau] / 1000).replace('.', ',') + ' s'; }
+  // Duree choisie dans l'Espace parent : fixe, ou 'auto' (s'adapte aux reussites)
+  const ECLAIR_DUREE_KEY = 'caly-eclair-duree';
+  const ECLAIR_DUREES    = [['2000', '2 s'], ['3000', '3 s'], ['5000', '5 s'], ['auto', 'Auto']];
+
+  function getEclairReglage() {
+    const v = localStorage.getItem(ECLAIR_DUREE_KEY);
+    return ECLAIR_DUREES.some(d => d[0] === v) ? v : 'auto';
+  }
+  function eclairDuree() {
+    const r = getEclairReglage();
+    return r === 'auto' ? ECLAIR_VITESSES[getEclairNiveau()] : Number(r);
+  }
+  function choisirEclairDuree(v) {
+    localStorage.setItem(ECLAIR_DUREE_KEY, v);
+    renderEclairReglage();
+    renderProgres();
+  }
+  function renderEclairReglage() {
+    const choisi = getEclairReglage();
+    document.getElementById('ecl-durees').innerHTML = ECLAIR_DUREES.map(([v, nom]) =>
+      `<button class="table-chip${v === choisi ? ' on' : ''}" aria-pressed="${v === choisi}" onclick="choisirEclairDuree('${v}')">${nom}</button>`).join('');
+    document.getElementById('ecl-duree-aide').textContent = choisi === 'auto'
+      ? 'Le temps diminue quand elle réussit et augmente quand c\'est difficile.'
+      : 'Le temps reste le même à chaque partie.';
+  }
+  function eclairSecondes(ms) { return String(ms / 1000).replace('.', ',') + ' s'; }
 
   function startEclair() {
     clearTimeout(minuteur); clearTimeout(eclTimer);
@@ -1294,7 +1336,7 @@
     nbQuestions = TOTAL;
     answered    = Array(TOTAL).fill(null);
     showScreen('eclair-screen');
-    document.getElementById('ecl-niveau').textContent = '⚡ ' + eclairSecondes(getEclairNiveau());
+    document.getElementById('ecl-niveau').textContent = '⚡ ' + eclairSecondes(eclairDuree());
     renderEclairDots();
     eclairAffiche('consigne', 'Regarde bien le mot : il disparaît vite ! Dis-le à voix haute, puis retrouve-le.');
     eclairBouton('C\'est parti ! ⚡', montrerEclair);
@@ -1327,7 +1369,7 @@
     eclairAffiche('repere', '•');               // un point pour savoir ou regarder
     eclTimer = setTimeout(() => {
       eclairAffiche('', eclMots[eclIdx].mots[0]);
-      eclTimer = setTimeout(eclairParole, ECLAIR_VITESSES[getEclairNiveau()]);
+      eclTimer = setTimeout(eclairParole, eclairDuree());
     }, 800);
   }
 
@@ -1402,12 +1444,13 @@
     clearTimeout(eclTimer);
     eclIdx++;
     if (eclIdx < eclMots.length) { montrerEclair(); return; }
+    if (getEclairReglage() !== 'auto') { showResult(); return; }
     // 9 ou 10 mots maitrises : plus rapide. 5 ou moins : plus lent.
     const niveau = getEclairNiveau();
     const apres  = eclMaitrises >= 9 ? Math.min(niveau + 1, ECLAIR_VITESSES.length - 1) : eclMaitrises <= 5 ? Math.max(niveau - 1, 0) : niveau;
     localStorage.setItem(ECLAIR_KEY, apres);
     showResult();
-    if (apres > niveau) document.getElementById('result-score').textContent = 'Prochaine partie : encore plus rapide ! ⚡ ' + eclairSecondes(apres);
+    if (apres > niveau) document.getElementById('result-score').textContent = 'Prochaine partie : encore plus rapide ! ⚡ ' + eclairSecondes(ECLAIR_VITESSES[apres]);
     if (apres < niveau) document.getElementById('result-score').textContent = 'Prochaine partie : un peu plus de temps pour regarder 💜';
   }
 
@@ -1523,7 +1566,7 @@
     noterPartie(currentOp, score, nbQuestions);
     let emoji, title, sub;
     if (pct === 1)       { emoji = '🏆'; title = 'PARFAIT ! Caly est une championne !'; sub = 'Score parfait ! Incroyable ! 🎉'; }
-    else if (pct >= 0.8) { emoji = '🦄'; title = 'Excellent travail, Caly !';           sub = 'Encore un peu et tu auras tout juste !'; }
+    else if (pct >= 0.8) { emoji = '🎉'; title = 'Excellent travail, Caly !';           sub = 'Encore un peu et tu auras tout juste !'; }
     else if (pct >= 0.6) { emoji = '🌟'; title = 'Très bien, continue comme ça !';       sub = 'Tu progresses super bien !'; }
     else if (pct >= 0.4) { emoji = '💪'; title = 'Bon effort, tu progresses !';          sub = 'Rejoue pour t\'améliorer !'; }
     else                  { emoji = '💜'; title = 'Pratique encore, tu vas y arriver !';  sub = 'Chaque essai compte !'; }
@@ -1532,6 +1575,7 @@
     document.getElementById('result-title').textContent  = title;
     document.getElementById('star-row').textContent      = score + ' / ' + nbQuestions;
     document.getElementById('result-score').textContent  = sub;
+    recompenser();
     if (pct >= 0.8) confetti(80);
     setTimeout(function() { speak(title + '. ' + sub); }, 600);
   }
@@ -1540,17 +1584,95 @@
     if      (currentOp === 'exo') startExercice();
     else if (currentOp === 'lec') startLecture();
     else if (currentOp === 'ecl') startEclair();
+    else if (currentOp === 'devNl') startDevoirs();
+    else if (currentOp === 'devFr') startDevoirsFr();
     else                          startGame(currentOp);
   }
-  function goHome()  { clearTimeout(minuteur); clearTimeout(eclTimer); if (window.speechSynthesis) window.speechSynthesis.cancel(); showScreen('home-screen'); updateDevoirsButton(); updateDevoirsButtonFr(); }
+  function goHome()  { clearTimeout(minuteur); clearTimeout(eclTimer); if (window.speechSynthesis) window.speechSynthesis.cancel(); showScreen('home-screen'); saluer(); updateDevoirsButton(); updateDevoirsButtonFr(); }
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     window.scrollTo(0, 0);
+    document.body.classList.toggle('calme', ['home-screen', 'result-screen', 'collection-screen'].indexOf(id) === -1);
   }
 
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  // ===== LICORNE =====
+  function licorne(joie) {
+    const yeux = joie
+      ? '<g fill="none" stroke="#3b1a5a" stroke-width="4" stroke-linecap="round"><path d="M39 68q6-8 12 0"/><path d="M69 68q6-8 12 0"/></g>'
+      : '<g fill="#3b1a5a"><ellipse cx="45" cy="66" rx="5" ry="6.5"/><ellipse cx="75" cy="66" rx="5" ry="6.5"/></g><g fill="#fff"><circle cx="47" cy="63.5" r="1.8"/><circle cx="77" cy="63.5" r="1.8"/></g>';
+    return `<svg viewBox="0 0 124 116" aria-hidden="true">
+      <path fill="#b36bff" d="M80 32c30 2 38 44 20 72-10-14-8-44-22-56z"/>
+      <path fill="#6bbfff" d="M86 56c20 10 18 42-2 58 2-18 4-36-4-48z"/>
+      <path fill="#fff6ff" d="M35 48 27 20q19 2 27 18z"/><path fill="#ffb8d9" d="m38 42-5-15q11 3 15 12z"/>
+      <path fill="#fff6ff" d="m85 48 8-28q-19 2-27 18z"/><path fill="#ffb8d9" d="m82 42 5-15q-11 3-15 12z"/>
+      <path fill="#ffe066" d="m60 1 9 35H51z"/><path stroke="#e0a800" stroke-width="2.5" stroke-linecap="round" d="m57 15 7 3m-10 6 12 5"/>
+      <path fill="#fff6ff" d="M60 29c26 0 32 20 28 43-3 22-12 36-28 36S35 94 32 72c-4-23 2-43 28-43z"/>
+      <ellipse cx="60" cy="91" rx="24" ry="17" fill="#ffd3e8"/>
+      <g fill="#c46a97"><circle cx="52" cy="87" r="2.2"/><circle cx="68" cy="87" r="2.2"/></g>
+      <path fill="none" stroke="#a84a7a" stroke-width="3" stroke-linecap="round" d="${joie ? 'M50 94q10 11 20 0' : 'M53 96q7 5 14 0'}"/>
+      <g fill="#ff9dcb" opacity=".7"><circle cx="37" cy="77" r="5"/><circle cx="83" cy="77" r="5"/></g>
+      ${yeux}
+      <path fill="#ff6fb3" d="M66 28C48 22 33 32 35 53c10-2 15-7 19-12 0 5-2 9-5 13 15-4 22-15 17-26z"/>
+    </svg>`;
+  }
+
+  function saluer() {
+    const h = new Date().getHours();
+    document.getElementById('licorne-accueil').innerHTML = licorne(false);
+    document.getElementById('accueil-titre').textContent = (h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour') + ' Caly !';
+    document.getElementById('accueil-mot').textContent = pick(['On joue à quoi\u00a0?', 'Je suis contente de te voir\u00a0!', 'Tu choisis, je te suis\u00a0!', 'Un autocollant à gagner\u00a0!']);
+    renderBoutonCollection();
+  }
+
+  // ===== AUTOCOLLANTS : un nouveau a chaque partie terminee, quel que soit le score =====
+  const STICKERS_KEY = 'caly-autocollants';
+  const STICKERS = {
+    'Animaux':      ['🐶', '🐱', '🐰', '🦊', '🐼', '🐨', '🦁', '🐯', '🐸', '🐵', '🐧', '🦉'],
+    'Magie':        ['🦄', '🧚', '👑', '🌈', '🌙', '🌟', '🔮', '🏰', '🦋', '🌸', '🐉', '🎀'],
+    'Gourmandises': ['🍓', '🍒', '🍉', '🍦', '🧁', '🍩', '🍪', '🍭', '🍫', '🎂', '🍕', '🍿']
+  };
+  const TOUS_STICKERS = [].concat(...Object.values(STICKERS));
+
+  function getStickers() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STICKERS_KEY) || '[]');
+      return Array.isArray(s) ? s.filter(x => TOUS_STICKERS.indexOf(x) !== -1) : [];
+    } catch (e) { return []; }
+  }
+
+  // A appeler a la fin de chaque partie, une fois l'ecran de resultat rempli
+  function recompenser() {
+    document.getElementById('licorne-fin').innerHTML = licorne(true);
+    const eus = getStickers();
+    const reste = TOUS_STICKERS.filter(s => eus.indexOf(s) === -1);
+    const zone = document.getElementById('recompense');
+    if (!reste.length) {
+      zone.innerHTML = '<p>Ta collection est complète ! 👏</p>';
+      return;
+    }
+    const nouveau = pick(reste);
+    localStorage.setItem(STICKERS_KEY, JSON.stringify(eus.concat(nouveau)));
+    zone.innerHTML = `<span class="autocollant">${nouveau}</span><p>Un nouvel autocollant !</p>`;
+  }
+
+  function renderBoutonCollection() {
+    const eus = getStickers();
+    document.getElementById('collection-apercu').textContent = eus.length ? eus[eus.length - 1] : '🎁';
+    document.getElementById('collection-compte').textContent = eus.length + ' / ' + TOUS_STICKERS.length;
+  }
+
+  function ouvrirCollection() {
+    const eus = getStickers();
+    document.getElementById('collection-total').textContent = eus.length + ' / ' + TOUS_STICKERS.length;
+    document.getElementById('collection-pages').innerHTML = Object.keys(STICKERS).map(nom =>
+      `<section><h2>${nom}</h2><div class="album">` + STICKERS[nom].map(s =>
+        eus.indexOf(s) !== -1 ? `<span class="autocollant">${s}</span>` : '<span class="a-trouver">?</span>').join('') + '</div></section>').join('');
+    showScreen('collection-screen');
+  }
 
   // ===== ESPACE PARENT =====
   var PIN_KEY        = 'caly-pin';
@@ -1640,6 +1762,7 @@
   function renderParentPanel() {
     document.getElementById('tables-msg').textContent = '';
     renderTables();
+    renderEclairReglage();
     renderProgres();
     renderWordList('word-list',    getDevoirs(),   'supprimerDevoir');
     renderWordList('word-list-fr', getDevoirsFr(), 'supprimerDevoirFr');
@@ -1685,12 +1808,18 @@
     renderParentPanel(); updateDevoirsButtonFr();
   }
 
+  function updateThemeDevoirs() {
+    document.getElementById('theme-devoirs').style.display = getDevoirs().length || getDevoirsFr().length ? '' : 'none';
+  }
+
   function updateDevoirsButton() {
+    updateThemeDevoirs();
     var btn = document.getElementById('devoirs-btn');
     if (btn) btn.style.display = getDevoirs().length > 0 ? 'flex' : 'none';
   }
 
   function updateDevoirsButtonFr() {
+    updateThemeDevoirs();
     var btn = document.getElementById('devoirs-fr-btn');
     if (btn) btn.style.display = getDevoirsFr().length > 0 ? 'flex' : 'none';
   }
@@ -1739,6 +1868,17 @@
     window.speechSynthesis.speak(utt);
   }
 
+  function finDevoirs() {
+    currentOp = devoirsLang === 'fr-FR' ? 'devFr' : 'devNl';
+    showScreen('result-screen');
+    document.getElementById('result-emoji').textContent = '📚';
+    document.getElementById('result-title').textContent = 'Devoirs terminés, bravo Caly !';
+    document.getElementById('star-row').textContent     = '';
+    document.getElementById('result-score').textContent = 'Mots lus : ' + devoirsList.length;
+    recompenser();
+    setTimeout(function() { speak('Devoirs terminés, bravo Caly !'); }, 600);
+  }
+
   function nextDevoir() {
     var d = devoirsList[devoirsIdx];
     var isLast = devoirsIdx >= devoirsList.length - 1;
@@ -1746,12 +1886,14 @@
     btn.disabled = true;
 
     function passerSuivant() {
+      // Caly a quitte les devoirs pendant que la voix parlait
+      if (!document.getElementById('devoirs-screen').classList.contains('active')) return;
       if (!isLast) {
         devoirsIdx++;
         afficherDevoir();
       } else {
         confetti(60);
-        goHome();
+        finDevoirs();
       }
     }
 
@@ -2048,6 +2190,7 @@
         total >= MOTS.length ? 'Tous les mots appris ! Bravo !' : 'Session terminée !';
       document.getElementById('star-row').textContent     = total + ' / ' + MOTS.length;
       document.getElementById('result-score').textContent = 'mots appris au total';
+      recompenser();
       currentOp = 'lec';
       var msg = total >= MOTS.length
         ? 'Félicitations ! Tu as appris tous les mots !'
@@ -2173,7 +2316,7 @@
     noterPartie('exo', exoScore, EXO_TOTAL);
     var emoji, title, stars;
     if      (pct === 1)  { emoji = '🏆'; title = 'PARFAIT ! Caly est une championne !'; stars = '⭐⭐⭐'; }
-    else if (pct >= 0.8) { emoji = '🦄'; title = 'Excellent travail, Caly !';           stars = '⭐⭐⭐'; }
+    else if (pct >= 0.8) { emoji = '🎉'; title = 'Excellent travail, Caly !';           stars = '⭐⭐⭐'; }
     else if (pct >= 0.6) { emoji = '🌟'; title = 'Très bien, continue comme ça !';       stars = '⭐⭐'; }
     else if (pct >= 0.4) { emoji = '💪'; title = 'Bon effort, tu progresses !';          stars = '⭐'; }
     else                  { emoji = '💜'; title = 'Pratique encore, tu vas y arriver !';  stars = ''; }
@@ -2187,6 +2330,7 @@
     document.getElementById('result-title').textContent  = title;
     document.getElementById('star-row').textContent      = exoScore + ' / ' + EXO_TOTAL;
     document.getElementById('result-score').textContent  = sub;
+    recompenser();
     if (pct >= 0.8) confetti(80);
     setTimeout(function() { speak(title + '. ' + sub); }, 600);
   }
