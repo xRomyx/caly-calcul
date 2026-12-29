@@ -597,6 +597,19 @@
     .partage.juste .parts rect { stroke: var(--green); }
     .partage.corrige .parts rect { stroke: var(--yellow); }
     .compact .problem-text:not(.histoire) { font-size: 2.2rem; }
+    /* Mots eclair */
+    .op-btn.ecl { background: linear-gradient(135deg, #d9bfff, #f6edff); color: #35105e; }
+    .ecl-mot { min-height: 130px; display: flex; align-items: center; justify-content: center; text-align: center; color: white; font-weight: 900; font-size: clamp(2.8rem, 14vw, 4.5rem); }
+    .ecl-mot.consigne { font-size: 1.3rem; font-weight: 700; line-height: 1.45; }
+    .ecl-mot.repere { color: var(--yellow); }
+    .ecl-mot.juste { color: var(--green); }
+    .ecl-info { min-height: 28px; color: rgba(255,255,255,0.8); font-weight: 700; text-align: center; }
+    .ecl-info:empty { min-height: 0; }
+    .ecl-choix { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .ecl-choix:empty { display: none; }
+    .ecl-choix-btn { min-height: 60px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.25); border-radius: 18px; color: white; font-family: 'Nunito', sans-serif; font-size: 1.6rem; font-weight: 900; cursor: pointer; }
+    .ecl-choix-btn.bon  { background: var(--green); border-color: var(--green); color: #003322; }
+    .ecl-choix-btn.faux { border-color: var(--pink); color: var(--pink); }
     /* Problemes : ecran resserre pour que la touche valider reste visible */
     .compact .problem-card { gap: 8px; padding-top: 12px; padding-bottom: 12px; }
     .compact .problem-text.histoire { font-size: 1.2rem; line-height: 1.35; }
@@ -716,6 +729,11 @@
         <span class="op-label">Lecture</span>
         <span class="op-sym">A</span>
       </button>
+      <button class="op-btn ecl" onclick="startEclair()">
+        <span class="op-icon">⚡</span>
+        <span class="op-label">Mots éclair</span>
+        <span class="op-sym">👀</span>
+      </button>
       <button class="op-btn exo" onclick="startExercice()">
         <span class="op-icon">🎯</span>
         <span class="op-label">Exercice syllabes</span>
@@ -783,6 +801,21 @@
       <button class="listen-btn" onclick="ecouterMot()">🔊 Écouter</button>
       <div id="lecture-tip" class="lecture-tip"></div>
       <button class="lu-btn" id="lu-btn" onclick="nextMot()">Lu ! →</button>
+    </div>
+  </div>
+
+  <!-- Ecran Mots eclair -->
+  <div id="eclair-screen" class="screen">
+    <div class="score-bar">
+      <button class="back-btn" onclick="goHome()">← Retour</button>
+      <div id="ecl-niveau" class="lec-progress"></div>
+    </div>
+    <div class="dots" id="ecl-dots"></div>
+    <div class="lecture-card">
+      <div id="ecl-mot" class="ecl-mot"></div>
+      <div id="ecl-info" class="ecl-info"></div>
+      <div id="ecl-choix" class="ecl-choix"></div>
+      <button class="lu-btn" id="ecl-btn"></button>
     </div>
   </div>
 
@@ -1111,7 +1144,7 @@
 
   // ===== PROGRES (visibles dans l'Espace parent) =====
   const PROGRES_KEY = 'caly-progres';
-  const PROGRES_OPS = { add: '🌸 Addition', sub: '🔮 Soustraction', mul: '⭐ Multiplication', div: '🍕 Division', pb: '🧩 Problèmes', exo: '🎯 Syllabes' };
+  const PROGRES_OPS = { add: '🌸 Addition', sub: '🔮 Soustraction', mul: '⭐ Multiplication', div: '🍕 Division', pb: '🧩 Problèmes', ecl: '⚡ Mots éclair', exo: '🎯 Syllabes' };
 
   function getProgres() {
     let p = {};
@@ -1129,9 +1162,13 @@
 
   // Un calcul rate reste "a revoir" jusqu'a deux bonnes reponses de suite
   function noterReponse(q, juste) {
-    const p = getProgres();
     const inverse = q.sym === '×' && !q.texte && q.a > q.b;   // 5 x 6 et 6 x 5 = le meme
     const cle = (q.texte ? '🧩 ' : '') + (inverse ? `${q.b} × ${q.a}` : `${q.a} ${q.sym} ${q.b}`);
+    noterCle(cle, juste);
+  }
+
+  function noterCle(cle, juste) {
+    const p = getProgres();
     const r = p.rates[cle];
     if (!juste) p.rates[cle] = { n: (r ? r.n : 0) + 1, ok: 0, d: Date.now() };
     else if (r) { if (++r.ok >= 2) delete p.rates[cle]; }
@@ -1150,7 +1187,7 @@
       const moy = Math.round(recents.reduce((n, x) => n + x.s / x.t, 0) / recents.length * 100);
       return `<div class="prog-ligne"><div class="prog-tete"><span>${PROGRES_OPS[op]}</span><span>${moy} %</span></div>` +
         `<div class="prog-barre"><div style="width:${moy}%"></div></div>` +
-        `<div class="prog-info">${jeux.length} partie${jeux.length > 1 ? 's' : ''} · dernière le ${new Date(jeux[jeux.length - 1].d).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })}</div></div>`;
+        `<div class="prog-info">${jeux.length} partie${jeux.length > 1 ? 's' : ''} · dernière le ${new Date(jeux[jeux.length - 1].d).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })}${op === 'ecl' ? ' · mot affiché ' + eclairSecondes(getEclairNiveau()) : ''}</div></div>`;
     }).join('');
     const rates = Object.keys(p.rates).sort((x, y) => p.rates[y].n - p.rates[x].n || p.rates[y].d - p.rates[x].d).slice(0, 10);
     document.getElementById('progres').innerHTML =
@@ -1210,6 +1247,140 @@
     updateScore();
     renderDots();
     inp.focus();
+  }
+
+  // ===== MOTS ECLAIR =====
+  // Le bon mot, puis deux mots qui lui ressemblent
+  const MOTS_ECLAIR = [
+    'dans sans dons', 'avec avis avant', 'mais mois main', 'pour tour peur', 'elle aile belle',
+    'sont font sans', 'est et les', 'une lune un', 'des les mes', 'les des tes',
+    'nous vous tous', 'vous nous doux', 'comme comment pomme', 'très trois près', 'aussi ainsi assis',
+    'bien rien lien', 'chez cher nez', 'tout tour trou', 'plus pluie puis', 'puis plus pluie',
+    'petit petite partie', 'grand grande gant', 'quand quart grand', 'fait lait fois', 'être était lettre',
+    'avoir avait savoir', 'faire frère taire', 'dire lire rire', 'aller aimer allez', 'voir noir soir',
+    'jour pour joue', 'maman maison matin', 'école étoile écoute', 'maison raison saison', 'ami amie mai',
+    'après exprès près', 'avant avec vent', 'encore encre accord', 'toujours tambour autour', 'jamais jambes janvier',
+    'beaucoup bateau beauté', 'sous tous sur', 'leur peur heure', 'notre votre montre', 'autre notre arbre',
+    'chien bien mien', 'enfant enfin éléphant', 'fille file famille', 'temps champs tempête', 'même mère mime',
+    'cette celle cet', 'mon non ton', 'dehors devant dedans', 'dormir sortir partir', 'trouver trouer tourner',
+    'regarder garder retarder', 'manger ranger danger', 'heure heureux leur', 'femme ferme flamme', 'ville fille vite',
+    'qui que oui', 'que qui quel'
+  ].map(l => l.split(' '));
+
+  // Duree d'affichage du mot, du plus lent au plus rapide (en millisecondes)
+  const ECLAIR_VITESSES = [2000, 1600, 1300, 1000, 800, 600, 450];
+  const ECLAIR_KEY      = 'caly-eclair';
+  let eclMots = [], eclIdx = 0, eclAttend = false, eclTimer = null;
+
+  function getEclairNiveau() {
+    const n = parseInt(localStorage.getItem(ECLAIR_KEY), 10);
+    return n >= 0 && n < ECLAIR_VITESSES.length ? n : 0;
+  }
+  function eclairSecondes(niveau) { return String(ECLAIR_VITESSES[niveau] / 1000).replace('.', ',') + ' s'; }
+
+  function startEclair() {
+    clearTimeout(minuteur); clearTimeout(eclTimer);
+    currentOp   = 'ecl';
+    eclMots     = melangerListe(MOTS_ECLAIR.slice()).slice(0, TOTAL).map((m, idx) => ({ mots: m, idx }));
+    eclIdx      = 0;
+    eclAttend   = false;
+    score       = 0;
+    nbQuestions = TOTAL;
+    answered    = Array(TOTAL).fill(null);
+    showScreen('eclair-screen');
+    document.getElementById('ecl-niveau').textContent = '⚡ ' + eclairSecondes(getEclairNiveau());
+    renderEclairDots();
+    eclairAffiche('consigne', 'Regarde bien le mot : il disparaît vite ! Dis-le à voix haute, puis touche-le.');
+    eclairBouton('C\'est parti ! ⚡', montrerEclair);
+  }
+
+  function eclairAffiche(classe, texte) {
+    const el = document.getElementById('ecl-mot');
+    el.className = 'ecl-mot ' + classe;
+    el.textContent = texte;
+  }
+  function eclairBouton(texte, action) {
+    document.getElementById('ecl-choix').innerHTML = '';
+    const b = document.getElementById('ecl-btn');
+    b.style.display = texte ? '' : 'none';
+    b.textContent = texte;
+    b.onclick = action;
+  }
+  function renderEclairDots() {
+    const actif = eclMots[eclIdx] ? eclMots[eclIdx].idx : -1;
+    document.getElementById('ecl-dots').innerHTML = answered.map((r, i) =>
+      `<div class="dot${r === 'correct' ? ' done' : i === actif ? ' current' : r === 'wrong' ? ' wrong-d' : ''}">${r === 'correct' ? '✓' : ''}</div>`).join('');
+  }
+
+  function montrerEclair() {
+    clearTimeout(eclTimer);
+    eclAttend = false;
+    eclairBouton('', null);
+    renderEclairDots();
+    document.getElementById('ecl-info').textContent = eclMots[eclIdx].revision ? 'On réessaie ! 💪' : '';
+    eclairAffiche('repere', '•');               // un point pour savoir ou regarder
+    eclTimer = setTimeout(() => {
+      eclairAffiche('', eclMots[eclIdx].mots[0]);
+      eclTimer = setTimeout(eclairChoix, ECLAIR_VITESSES[getEclairNiveau()]);
+    }, 800);
+  }
+
+  function eclairChoix() {
+    eclairAffiche('repere', '?');
+    document.getElementById('ecl-info').textContent = 'Dis le mot, puis touche-le 👇';
+    const zone = document.getElementById('ecl-choix');
+    zone.innerHTML = '';
+    melangerListe(eclMots[eclIdx].mots.slice()).forEach(m => {
+      const b = document.createElement('button');
+      b.className = 'ecl-choix-btn';
+      b.textContent = m;
+      b.onclick = () => repondreEclair(b, m);
+      zone.appendChild(b);
+    });
+    eclAttend = true;
+  }
+
+  function repondreEclair(bouton, mot) {
+    if (!eclAttend) return;
+    eclAttend = false;
+    const q = eclMots[eclIdx], bon = q.mots[0], juste = mot === bon;
+    if (!q.revision) noterCle('⚡ ' + bon, juste);
+    document.querySelectorAll('.ecl-choix-btn').forEach(b => {
+      b.disabled = true;
+      if (b.textContent === bon) b.classList.add('bon');
+    });
+    eclairAffiche(juste ? 'juste' : '', bon);
+    speak(bon);
+    if (juste) {
+      if (!q.revision) score++;
+      answered[q.idx] = 'correct';
+      document.getElementById('ecl-info').textContent = pick(['Bravo !', 'Super !', 'Excellent !', 'Parfait !', 'Génial !']) + ' 🌟';
+      confetti(20);
+      eclTimer = setTimeout(suivantEclair, 1500);
+    } else {
+      bouton.classList.add('faux');
+      document.getElementById('ecl-info').textContent = 'Presque... regarde bien le mot 💜';
+      if (!q.revision) {
+        answered[q.idx] = 'wrong';
+        eclMots.push({ mots: q.mots, idx: q.idx, revision: true });
+      }
+      const b = document.getElementById('ecl-btn');
+      b.style.display = ''; b.textContent = 'Suivant →'; b.onclick = suivantEclair;
+    }
+    renderEclairDots();
+  }
+
+  function suivantEclair() {
+    clearTimeout(eclTimer);
+    eclIdx++;
+    if (eclIdx < eclMots.length) { montrerEclair(); return; }
+    // 9 ou 10 bonnes reponses : plus rapide. 5 ou moins : plus lent.
+    const niveau = getEclairNiveau();
+    const apres  = score >= 9 ? Math.min(niveau + 1, ECLAIR_VITESSES.length - 1) : score <= 5 ? Math.max(niveau - 1, 0) : niveau;
+    localStorage.setItem(ECLAIR_KEY, apres);
+    showResult();
+    if (apres > niveau) document.getElementById('result-score').textContent = 'Prochaine partie : encore plus rapide ! ⚡ ' + eclairSecondes(apres);
+    if (apres < niveau) document.getElementById('result-score').textContent = 'Prochaine partie : un peu plus de temps pour regarder 💜';
   }
 
   // ===== PARTAGE EN BRANCHES (divisions) =====
@@ -1340,9 +1511,10 @@
   function replay() {
     if      (currentOp === 'exo') startExercice();
     else if (currentOp === 'lec') startLecture();
+    else if (currentOp === 'ecl') startEclair();
     else                          startGame(currentOp);
   }
-  function goHome()  { clearTimeout(minuteur); if (window.speechSynthesis) window.speechSynthesis.cancel(); showScreen('home-screen'); updateDevoirsButton(); updateDevoirsButtonFr(); }
+  function goHome()  { clearTimeout(minuteur); clearTimeout(eclTimer); if (window.speechSynthesis) window.speechSynthesis.cancel(); showScreen('home-screen'); updateDevoirsButton(); updateDevoirsButtonFr(); }
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
