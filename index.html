@@ -601,6 +601,7 @@
     .op-btn.ecl { background: linear-gradient(135deg, #d9bfff, #f6edff); color: #35105e; }
     .ecl-mot { min-height: 130px; display: flex; align-items: center; justify-content: center; text-align: center; color: white; font-weight: 900; font-size: clamp(2.8rem, 14vw, 4.5rem); }
     .ecl-mot.consigne { font-size: 1.3rem; font-weight: 700; line-height: 1.45; }
+    .ecl-mot.parole { font-size: 2rem; color: var(--yellow); }
     .ecl-mot.repere { color: var(--yellow); }
     .ecl-mot.juste { color: var(--green); }
     .ecl-info { min-height: 28px; color: rgba(255,255,255,0.8); font-weight: 700; text-align: center; }
@@ -608,6 +609,9 @@
     .ecl-choix { display: flex; flex-direction: column; gap: 10px; width: 100%; }
     .ecl-choix:empty { display: none; }
     .ecl-choix-btn { min-height: 60px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.25); border-radius: 18px; color: white; font-family: 'Nunito', sans-serif; font-size: 1.6rem; font-weight: 900; cursor: pointer; }
+    .ecl-eval-btn { min-height: 60px; border: none; border-radius: 18px; font-family: 'Nunito', sans-serif; font-size: 1.25rem; font-weight: 900; cursor: pointer; }
+    .ecl-eval-btn.oui { background: #6bbfff; color: #06263f; }   /* couleurs neutres : ni bon, ni mauvais */
+    .ecl-eval-btn.non { background: #c9a3ff; color: #2a0b4d; }
     .ecl-choix-btn.bon  { background: var(--green); border-color: var(--green); color: #003322; }
     .ecl-choix-btn.faux { border-color: var(--pink); color: var(--pink); }
     /* Problemes : ecran resserre pour que la touche valider reste visible */
@@ -1268,9 +1272,10 @@
   ].map(l => l.split(' '));
 
   // Duree d'affichage du mot, du plus lent au plus rapide (en millisecondes)
-  const ECLAIR_VITESSES = [2000, 1600, 1300, 1000, 800, 600, 450];
+  const ECLAIR_VITESSES = [3000, 2500, 2000, 1600, 1300, 1000, 800, 600, 450];
   const ECLAIR_KEY      = 'caly-eclair';
   let eclMots = [], eclIdx = 0, eclAttend = false, eclTimer = null;
+  let eclMaitrises = 0;   // mots dits ET retrouves du premier coup : c'est ce qui regle la vitesse
 
   function getEclairNiveau() {
     const n = parseInt(localStorage.getItem(ECLAIR_KEY), 10);
@@ -1284,13 +1289,14 @@
     eclMots     = melangerListe(MOTS_ECLAIR.slice()).slice(0, TOTAL).map((m, idx) => ({ mots: m, idx }));
     eclIdx      = 0;
     eclAttend   = false;
+    eclMaitrises = 0;
     score       = 0;
     nbQuestions = TOTAL;
     answered    = Array(TOTAL).fill(null);
     showScreen('eclair-screen');
     document.getElementById('ecl-niveau').textContent = '⚡ ' + eclairSecondes(getEclairNiveau());
     renderEclairDots();
-    eclairAffiche('consigne', 'Regarde bien le mot : il disparaît vite ! Dis-le à voix haute, puis touche-le.');
+    eclairAffiche('consigne', 'Regarde bien le mot : il disparaît vite ! Dis-le à voix haute, puis retrouve-le.');
     eclairBouton('C\'est parti ! ⚡', montrerEclair);
   }
 
@@ -1321,13 +1327,33 @@
     eclairAffiche('repere', '•');               // un point pour savoir ou regarder
     eclTimer = setTimeout(() => {
       eclairAffiche('', eclMots[eclIdx].mots[0]);
-      eclTimer = setTimeout(eclairChoix, ECLAIR_VITESSES[getEclairNiveau()]);
+      eclTimer = setTimeout(eclairParole, ECLAIR_VITESSES[getEclairNiveau()]);
     }, 800);
   }
 
+  // Caly dit le mot de memoire, puis s'autoevalue, avant de voir les trois propositions
+  function eclairParole() {
+    eclairAffiche('parole', '🗣️ Dis le mot !');
+    document.getElementById('ecl-info').textContent = '';
+    // Les boutons arrivent un peu apres, pour lui laisser le temps de parler
+    eclTimer = setTimeout(() => {
+      document.getElementById('ecl-info').textContent = 'As-tu réussi à le dire ?';
+      const zone = document.getElementById('ecl-choix');
+      zone.innerHTML = '';
+      [['😊 Oui, j\'ai réussi', true], ['🤔 Non, pas encore', false]].forEach(([texte, dit]) => {
+        const b = document.createElement('button');
+        b.className = 'ecl-eval-btn ' + (dit ? 'oui' : 'non');
+        b.textContent = texte;
+        b.onclick = () => { eclMots[eclIdx].dit = dit; eclairChoix(); };
+        zone.appendChild(b);
+      });
+    }, 1500);
+  }
+
   function eclairChoix() {
+    eclairBouton('', null);
     eclairAffiche('repere', '?');
-    document.getElementById('ecl-info').textContent = 'Dis le mot, puis touche-le 👇';
+    document.getElementById('ecl-info').textContent = eclMots[eclIdx].dit ? 'Touche le mot que tu as dit 👇' : 'On continue ! Tu le reconnais ? 👇';
     const zone = document.getElementById('ecl-choix');
     zone.innerHTML = '';
     melangerListe(eclMots[eclIdx].mots.slice()).forEach(m => {
@@ -1344,7 +1370,12 @@
     if (!eclAttend) return;
     eclAttend = false;
     const q = eclMots[eclIdx], bon = q.mots[0], juste = mot === bon;
-    if (!q.revision) noterCle('⚡ ' + bon, juste);
+    if (!q.revision) {
+      noterCle('⚡ ' + bon, juste && q.dit);
+      if (juste && q.dit) eclMaitrises++;
+      // Mot rate ou pas reussi a dire : il revient une fois en fin de partie
+      else eclMots.push({ mots: q.mots, idx: q.idx, revision: true });
+    }
     document.querySelectorAll('.ecl-choix-btn').forEach(b => {
       b.disabled = true;
       if (b.textContent === bon) b.classList.add('bon');
@@ -1360,10 +1391,7 @@
     } else {
       bouton.classList.add('faux');
       document.getElementById('ecl-info').textContent = 'Presque... regarde bien le mot 💜';
-      if (!q.revision) {
-        answered[q.idx] = 'wrong';
-        eclMots.push({ mots: q.mots, idx: q.idx, revision: true });
-      }
+      if (!q.revision) answered[q.idx] = 'wrong';
       const b = document.getElementById('ecl-btn');
       b.style.display = ''; b.textContent = 'Suivant →'; b.onclick = suivantEclair;
     }
@@ -1374,9 +1402,9 @@
     clearTimeout(eclTimer);
     eclIdx++;
     if (eclIdx < eclMots.length) { montrerEclair(); return; }
-    // 9 ou 10 bonnes reponses : plus rapide. 5 ou moins : plus lent.
+    // 9 ou 10 mots maitrises : plus rapide. 5 ou moins : plus lent.
     const niveau = getEclairNiveau();
-    const apres  = score >= 9 ? Math.min(niveau + 1, ECLAIR_VITESSES.length - 1) : score <= 5 ? Math.max(niveau - 1, 0) : niveau;
+    const apres  = eclMaitrises >= 9 ? Math.min(niveau + 1, ECLAIR_VITESSES.length - 1) : eclMaitrises <= 5 ? Math.max(niveau - 1, 0) : niveau;
     localStorage.setItem(ECLAIR_KEY, apres);
     showResult();
     if (apres > niveau) document.getElementById('result-score').textContent = 'Prochaine partie : encore plus rapide ! ⚡ ' + eclairSecondes(apres);
