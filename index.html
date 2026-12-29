@@ -33,12 +33,11 @@
       font-family: 'Nunito', sans-serif;
       background: var(--bg);
       min-height: 100dvh;
-      height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      overflow-x: hidden;
       position: relative;
       padding: 16px;
       padding-bottom: max(16px, env(safe-area-inset-bottom));
@@ -506,7 +505,6 @@
 
     /* Parent panel */
     #parent-screen {
-      overflow-y: auto;
       justify-content: flex-start;
       gap: 14px;
       padding-bottom: 30px;
@@ -692,7 +690,7 @@
       <div id="problem-text" class="problem-text"></div>
       <div id="feedback"></div>
       <input id="answer-input" type="number" inputmode="numeric" placeholder="?" autocomplete="off" />
-      <div class="keypad">
+      <div class="keypad" id="keypad">
         <button class="key" onclick="keyPress('7')">7</button>
         <button class="key" onclick="keyPress('8')">8</button>
         <button class="key" onclick="keyPress('9')">9</button>
@@ -706,6 +704,7 @@
         <button class="key del" onclick="keyDel()">⌫</button>
         <button class="key ok"  onclick="checkAnswer()">✓</button>
       </div>
+      <button class="replay-btn" id="suivant-btn" onclick="questionSuivante()" style="display:none">Suivant →</button>
     </div>
   </div>
 
@@ -840,8 +839,6 @@
   }
 
   const TOTAL    = 10;
-  const ADD_MAX  = 20;  // additions jusqu'à 20+20
-  const SUB_MAX  = 10;  // soustractions dans les 10
 
   let currentOp = '';
   let questions = [];
@@ -851,25 +848,69 @@
 
   function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
-  function genQuestion(op) {
-    let a, b, answer, sym;
-    if (op === 'add') {
-      a = rand(1, ADD_MAX); b = rand(1, ADD_MAX);
-      answer = a + b; sym = '+';
-    } else if (op === 'sub') {
-      a = rand(1, SUB_MAX); b = rand(0, a);
-      answer = a - b; sym = '−';
-    } else {
-      a = rand(1, 9);
-      b = 10;
-      answer = a * b; sym = '×';
-    }
-    return { a, b, answer, sym };
+  // ===== CALCULS : niveau 2e primaire (referentiel FWB) =====
+  // Chaque fonction renvoie [a, b]. Resultats de 0 a 100.
+  const GEN = {
+    // --- Additions ---
+    addTable:   () => [rand(2, 10), rand(2, 10)],                                   // 7 + 8
+    addDouble:  () => { const n = rand(2, 10); return [n, n]; },                    // 6 + 6
+    addDizaine: () => { const a = rand(1, 8); return [a * 10, rand(1, 9 - a) * 10]; }, // 30 + 40
+    addUnite:   () => [rand(2, 8) * 10 + rand(1, 9), rand(2, 9)],                   // 47 + 6
+    addPlusDiz: () => { const d = rand(1, 7); return [d * 10 + rand(1, 9), rand(1, 9 - d) * 10]; }, // 34 + 20
+    addDeux:    () => { const a = rand(12, 78); return [a, rand(11, 99 - a)]; },    // 38 + 25
+    // --- Soustractions ---
+    subTable:   () => { const b = rand(2, 9), r = rand(2, 9); return [b + r, b]; }, // 15 - 8
+    subMoitie:  () => { const n = rand(2, 10); return [2 * n, n]; },                // 14 - 7
+    subDizaine: () => { const a = rand(3, 9); return [a * 10, rand(1, a - 1) * 10]; }, // 70 - 30
+    subCent:    () => [100, rand(1, 9) * 10],                                       // 100 - 40
+    subUnite:   () => [rand(2, 9) * 10 + rand(1, 9), rand(2, 9)],                   // 43 - 6
+    subMoinsDiz:() => { const d = rand(2, 9); return [d * 10 + rand(1, 9), rand(1, d - 1) * 10]; }, // 58 - 20
+    subDeux:    () => {                                                             // 67 - 24 (sans emprunt)
+      const d = rand(3, 9), u = rand(2, 9);
+      return [d * 10 + u, rand(1, d - 1) * 10 + rand(1, u)];
+    },
+    // --- Multiplications (dans les deux sens : 6 x 5 ou 5 x 6) ---
+    mul2:       () => melange(rand(1, 10), 2),
+    mul5:       () => melange(rand(1, 10), 5),
+    mul10:      () => melange(rand(1, 10), 10),
+    mul20:      () => [rand(2, 5), 20]                                              // 3 x 20
+  };
+
+  function melange(a, b) { return Math.random() < 0.5 ? [a, b] : [b, a]; }
+
+  // Une partie = 10 questions, de la plus facile a la plus difficile
+  const PARTIES = {
+    add: ['addTable', 'addDouble', 'addTable', 'addDizaine', 'addDizaine',
+          'addPlusDiz', 'addUnite', 'addPlusDiz', 'addUnite', 'addDeux'],
+    sub: ['subTable', 'subMoitie', 'subTable', 'subDizaine', 'subCent',
+          'subMoinsDiz', 'subUnite', 'subMoinsDiz', 'subUnite', 'subDeux'],
+    mul: ['mul10', 'mul2', 'mul5', 'mul10', 'mul2',
+          'mul5', 'mul2', 'mul5', 'mul10', 'mul20']
+  };
+
+  function genPartie(op) {
+    const vus = {};
+    return PARTIES[op].map(type => {
+      let a, b, cle;
+      // Jamais deux fois le meme calcul dans une partie (6 x 5 et 5 x 6 = le meme)
+      do {
+        [a, b] = GEN[type]();
+        cle = Math.min(a, b) + '-' + Math.max(a, b);
+      } while (vus[cle]);
+      vus[cle] = true;
+      if (op === 'add') return { a, b, answer: a + b, sym: '+' };
+      if (op === 'sub') return { a, b, answer: a - b, sym: '−' };
+      return { a, b, answer: a * b, sym: '×' };
+    });
   }
 
+  let minuteur  = null;   // passage automatique a la question suivante
+
   function startGame(op) {
+    clearTimeout(minuteur);
     currentOp = op;
-    questions = Array.from({ length: TOTAL }, () => genQuestion(op));
+    questions = genPartie(op);
+    questions.forEach((q, i) => { q.idx = i; });
     current   = 0;
     score     = 0;
     answered  = Array(TOTAL).fill(null);
@@ -883,7 +924,9 @@
     const inp = document.getElementById('answer-input');
     const fb  = document.getElementById('feedback');
     inp.value = ''; inp.className = ''; inp.disabled = false;
-    fb.textContent = ''; fb.className = '';
+    fb.textContent = q.revision ? 'On réessaie ! 💪' : ''; fb.className = '';
+    document.getElementById('keypad').style.display      = '';
+    document.getElementById('suivant-btn').style.display = 'none';
 
     const badge  = document.getElementById('op-badge');
     const labels = { add: '➕ Addition', sub: '➖ Soustraction', mul: '✖️ Multiplication' };
@@ -918,8 +961,8 @@
 
     if (val === q.answer) {
       inp.classList.add('correct');
-      score++;
-      answered[current] = 'correct';
+      if (!q.revision) score++;   // le score compte les premiers essais
+      answered[q.idx] = 'correct';
       const msg = pick(['Bravo !', 'Super !', 'Excellent !', 'Parfait !', 'Génial !']);
       fb.textContent = msg + ' 🌟';
       fb.className = 'correct';
@@ -927,31 +970,48 @@
       speak(msg);
     } else {
       inp.classList.add('wrong');
-      answered[current] = 'wrong';
-      fb.textContent = `Presque... La réponse était ${q.answer} 💜`;
+      fb.textContent = `Presque... ${q.a} ${q.sym} ${q.b} = ${q.answer} 💜`;
       fb.className = 'wrong';
       speak('Presque. La réponse était ' + q.answer);
+      if (!q.revision) {
+        answered[q.idx] = 'wrong';
+        // Le calcul rate est repose une fois en fin de partie
+        questions.push({ a: q.a, b: q.b, answer: q.answer, sym: q.sym, idx: q.idx, revision: true });
+      }
+      // La bonne reponse reste affichee jusqu'a ce que Caly appuie sur Suivant
+      document.getElementById('keypad').style.display      = 'none';
+      document.getElementById('suivant-btn').style.display = '';
     }
 
     renderDots();
     updateScore();
-    setTimeout(() => { current++; if (current < TOTAL) loadQuestion(); else showResult(); }, 1400);
+    if (val === q.answer) minuteur = setTimeout(questionSuivante, 1400);
+  }
+
+  function questionSuivante() {
+    clearTimeout(minuteur);
+    current++;
+    if (current < questions.length) loadQuestion(); else showResult();
   }
 
   document.addEventListener('keydown', e => {
-    if (document.getElementById('game-screen').classList.contains('active') && e.key === 'Enter')
-      checkAnswer();
+    if (!document.getElementById('game-screen').classList.contains('active') || e.key !== 'Enter') return;
+    const suivant = document.getElementById('suivant-btn');
+    if (suivant.style.display === 'none') checkAnswer();
+    else { e.preventDefault(); questionSuivante(); }
   });
 
   function renderDots() {
     const el = document.getElementById('progress-dots');
     el.innerHTML = '';
+    const actif = questions[current] ? questions[current].idx : -1;
+    const enCours = !document.getElementById('answer-input').disabled;
     for (let i = 0; i < TOTAL; i++) {
       const d = document.createElement('div');
       d.className = 'dot' +
-        (answered[i] === 'correct' ? ' done'    :
-         answered[i] === 'wrong'   ? ' wrong-d' :
-         i === current             ? ' current' : '');
+        (i === actif && enCours    ? ' current' :
+         answered[i] === 'correct' ? ' done'    :
+         answered[i] === 'wrong'   ? ' wrong-d' : '');
       if (answered[i] === 'correct') d.textContent = '✓';
       el.appendChild(d);
     }
@@ -970,6 +1030,7 @@
     else if (pct >= 0.6) { emoji = '🌟'; title = 'Très bien, continue comme ça !';       sub = 'Tu progresses super bien !'; }
     else if (pct >= 0.4) { emoji = '💪'; title = 'Bon effort, tu progresses !';          sub = 'Rejoue pour t\'améliorer !'; }
     else                  { emoji = '💜'; title = 'Pratique encore, tu vas y arriver !';  sub = 'Chaque essai compte !'; }
+    if (pct < 1 && answered.every(r => r === 'correct')) sub = 'Et tu as corrigé toutes tes erreurs ! 👏';
     document.getElementById('result-emoji').textContent = emoji;
     document.getElementById('result-title').textContent  = title;
     document.getElementById('star-row').textContent      = score + ' / ' + TOTAL;
@@ -983,11 +1044,12 @@
     else if (currentOp === 'lec') startLecture();
     else                          startGame(currentOp);
   }
-  function goHome()  { showScreen('home-screen'); updateDevoirsButton(); updateDevoirsButtonFr(); }
+  function goHome()  { clearTimeout(minuteur); showScreen('home-screen'); updateDevoirsButton(); updateDevoirsButtonFr(); }
 
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
   }
 
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
