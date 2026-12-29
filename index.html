@@ -196,10 +196,42 @@
 
     /* ===== AUTOCOLLANTS ===== */
     .collection-pages { display: flex; flex-direction: column; gap: 20px; width: 100%; padding-bottom: 20px; }
-    .album { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-    .autocollant, .a-trouver { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 50%; }
-    .autocollant { background: white; font-size: 2.3rem; }
-    .a-trouver   { border: 2px dashed rgba(255,255,255,0.3); color: rgba(255,255,255,0.45); font-size: 1.4rem; font-weight: 900; }
+    /* ===== AUTOCOLLANTS ===== */
+    .page-album { padding: 12px; border-radius: 24px; }
+    .page-album h2 { color: #3b1a5a; }
+    .album { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .place { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 0; background: none; border: none; font-size: 2.5rem; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .place:nth-child(3n+1) { transform: rotate(-6deg); }
+    .place:nth-child(3n+2) { transform: rotate(4deg); }
+    .place:active { transform: scale(0.9); }
+    .place:focus-visible, .prix:focus-visible { outline: 3px solid #3b1a5a; border-radius: 16px; }
+    .vide { cursor: default; }
+    .vide > span { filter: brightness(0); opacity: 0.16; }
+    /* Bord blanc qui suit la forme, comme un vrai autocollant decoupe */
+    .colle { position: relative; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+    .colle > span { position: relative; filter: drop-shadow(0.05em 0 0 #fff) drop-shadow(-0.05em 0 0 #fff) drop-shadow(0 0.05em 0 #fff) drop-shadow(0 -0.05em 0 #fff) drop-shadow(0 0.05em 0.04em rgba(40,10,80,0.45)); }
+    .brillant::before { content: ''; position: absolute; width: 1.62em; height: 1.62em; border-radius: 50%; border: 0.06em solid #fff; box-shadow: 0 0.04em 0.12em rgba(40,10,80,0.4);
+      background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.85) 50%, transparent 60%) 0 0 / 250% 100%, conic-gradient(#ffd1e8, #fff3b0, #c4ffd9, #bfe9ff, #dcc6ff, #ffd1e8); animation: briller 4s linear infinite; }
+    @keyframes briller { from { background-position: 130% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+    .prix { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 12px; padding: 10px 14px; background: rgba(255,255,255,0.6); border: 3px solid #ffc42e; border-radius: 18px; color: #3b1a5a; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 900; text-align: left; cursor: pointer; }
+    .prix .licorne { width: 96px; flex-shrink: 0; }
+    .prix.cache { border: 3px dashed rgba(59,26,90,0.35); cursor: default; }
+    .prix.cache svg { filter: brightness(0); opacity: 0.25; }
+    .fige svg, .fige svg * { animation: none !important; }
+    .cadeau { display: flex; align-items: center; gap: 12px; padding: 10px 22px 10px 14px; background: #ffe066; color: #3b1a5a; border: none; border-radius: 22px; font-family: 'Nunito', sans-serif; font-size: 1.15rem; font-weight: 900; cursor: pointer; animation: gigoter 1.6s 1s ease-in-out infinite; }
+    .cadeau span { font-size: 2.2rem; line-height: 1; }
+    @keyframes gigoter { 0%, 60%, 100% { transform: none; } 70%, 90% { transform: rotate(-3deg) scale(1.04); } 80% { transform: rotate(3deg) scale(1.04); } }
+    #recompense { position: relative; min-height: 72px; }
+    #recompense .colle { min-width: 84px; min-height: 72px; font-size: 3.2rem; animation: coller 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
+    #recompense .brillant { font-size: 2.7rem; }
+    #grand { margin: auto; width: min(88vw, 380px); padding: 26px 18px 20px; border: none; border-radius: 30px; background: linear-gradient(160deg, #fff, #ead9ff); color: #3b1a5a; text-align: center; }
+    #grand::backdrop { background: rgba(15,2,35,0.8); }
+    #grand-dessin { display: flex; align-items: center; justify-content: center; min-height: 190px; font-size: 7rem; }
+    #grand-dessin .colle { animation: coller 0.5s cubic-bezier(0.2, 1.4, 0.4, 1); }
+    #grand-dessin .licorne { width: 200px; margin-top: 30px; }
+    #grand-nom { margin: 14px 0; font-size: 1.7rem; font-weight: 900; line-height: 1.2; }
+    #grand .replay-btn { margin: 0 0 10px; font-size: 1.05rem; padding: 14px 20px; }
+    .grand-fermer { padding: 12px 26px; background: #3b1a5a; color: white; border: none; border-radius: 50px; font-family: 'Nunito', sans-serif; font-size: 1.05rem; font-weight: 900; cursor: pointer; }
     .albums-onglets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
     .onglet-album {
       display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -212,11 +244,9 @@
     .onglet-album.actif { background: #c79aff; border-color: #c79aff; color: #2b0a55; }
     .onglet-album:disabled { opacity: 0.55; cursor: default; }
     .onglet-album:focus-visible { outline: 3px solid white; outline-offset: 2px; }
-    .autocollant.trophee { background: var(--yellow); }
     .album-fini { display: flex; align-items: center; gap: 14px; color: white; font-size: 1.15rem; font-weight: 900; }
-    .album-fini .autocollant { width: 72px; flex-shrink: 0; }
+    .album-fini span { font-size: 3rem; line-height: 1; }
     #recompense  { display: flex; align-items: center; justify-content: center; gap: 14px; color: white; font-size: 1.1rem; font-weight: 900; }
-    #recompense .autocollant { width: 72px; font-size: 2.6rem; animation: coller 0.5s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
     @keyframes coller { from { transform: scale(2.4) rotate(-25deg); opacity: 0; } }
 
     .fin-licorne { position: relative; width: 180px; margin-top: 24px; }
@@ -233,7 +263,7 @@
       .nuage, .filante { display: none; }
       .licorne svg, .licorne svg * { animation: none !important; }
       .etincelle { display: none; }
-      #recompense .autocollant, .result-emoji { animation: none; }
+      #recompense .colle, #grand-dessin .colle, .brillant::before, .cadeau, .result-emoji { animation: none; }
     }
 
 
@@ -891,6 +921,14 @@
     <button class="vers-collection" onclick="ouvrirCollection()"><span id="collection-apercu"></span><span>Mes autocollants</span><span id="collection-compte"></span></button>
     <button class="parent-unlock" onclick="ouvrirParent()">🔒 Espace parent</button>
   </div>
+
+  <!-- Autocollant ou licorne en grand -->
+  <dialog id="grand" aria-labelledby="grand-nom" onclick="if (event.target === this) this.close()">
+    <div id="grand-dessin"></div>
+    <div id="grand-nom"></div>
+    <div id="grand-choix"></div>
+    <button class="grand-fermer" onclick="this.parentNode.close()">Fermer</button>
+  </dialog>
 
   <!-- Collection d'autocollants -->
   <div id="collection-screen" class="screen">
@@ -1748,30 +1786,32 @@
 
   // ===== LICORNE =====
   // Dessin en morceaux (queue, pattes, tete, criniere...) pour pouvoir animer chacun a part en CSS
-  function licorne() {
+  function licorne(tenue) {
+    const t = tenue || {}, c = t.c || ['#6bbfff', '#b36bff', '#ff6fb3'], robe = t.robe || '#fff8ff', loin = t.loin || '#dcc8f2';
     const patte = (cl, x, fond) => `<g class="patte ${cl}"><rect x="${x}" y="132" width="18" height="44" rx="9" fill="${fond}"/><path fill="#ffc94d" d="M${x} 165h18v3a9 8 0 0 1-18 0z"/></g>`;
     return `<svg viewBox="0 0 200 186" aria-hidden="true">
       <ellipse class="ombre" cx="100" cy="179" rx="56" ry="6" fill="#0c0220" opacity=".55"/>
       <g class="tout">
+        ${t.dos || ''}
         <g class="queue">
-          <path fill="#6bbfff" d="M62 108C36 92 8 106 8 132c0 16 8 24 2 38 20-4 26-18 23-31-3-14 9-19 27-13z"/>
-          <path fill="#b36bff" d="M62 110C42 98 20 110 21 132c1 15 9 21 5 35 17-6 21-19 18-31-3-11 5-15 18-12z"/>
-          <path fill="#ff6fb3" d="M62 112C48 104 33 113 34 131c1 12 7 17 5 28 13-7 15-17 12-27-2-8 3-11 11-10z"/>
+          <path fill="${c[0]}" d="M62 108C36 92 8 106 8 132c0 16 8 24 2 38 20-4 26-18 23-31-3-14 9-19 27-13z"/>
+          <path fill="${c[1]}" d="M62 110C42 98 20 110 21 132c1 15 9 21 5 35 17-6 21-19 18-31-3-11 5-15 18-12z"/>
+          <path fill="${c[2]}" d="M62 112C48 104 33 113 34 131c1 12 7 17 5 28 13-7 15-17 12-27-2-8 3-11 11-10z"/>
         </g>
-        ${patte('loin arriere', 76, '#dcc8f2')}${patte('loin avant', 118, '#dcc8f2')}
-        <path fill="#fff8ff" d="M54 118c0-20 18-30 42-29 12 0 14-10 24-18l34 28c-2 14-14 20-16 32-2 14-18 21-42 21-26 0-42-12-42-34z"/>
-        <path fill="#ffe066" d="m77 108 3.6 7.6 8.4 1-6.200 5.700 1.700 8.300-7.500-4.200-7.500 4.200 1.700-8.300-6.200-5.700 8.400-1z"/>
-        ${patte('arriere', 60, '#fff8ff')}${patte('avant', 104, '#fff8ff')}
+        ${patte('loin arriere', 76, loin)}${patte('loin avant', 118, loin)}
+        <path fill="${robe}" d="M54 118c0-20 18-30 42-29 12 0 14-10 24-18l34 28c-2 14-14 20-16 32-2 14-18 21-42 21-26 0-42-12-42-34z"/>
+        ${patte('arriere', 60, robe)}${patte('avant', 104, robe)}
+        ${t.corps === undefined ? '<path fill="#ffe066" d="m77 108 3.6 7.6 8.4 1-6.200 5.700 1.700 8.300-7.500-4.200-7.500 4.200 1.700-8.300-6.200-5.700 8.400-1z"/>' : t.corps}
         <g class="tete">
           <g class="criniere">
-            <path fill="#6bbfff" d="M124 34C92 30 76 54 82 78c4 15-3 23-11 28 21 5 37-6 38-24 1-13 7-24 22-30z"/>
-            <path fill="#b36bff" d="M126 40c-24 2-34 22-30 42 3 15-2 24-9 31 20 1 33-12 32-29-1-14 4-22 15-28z"/>
-            <path fill="#ff6fb3" d="M130 46c-17 5-23 22-19 38 3 13 0 22-6 30 17-2 27-15 25-30-2-12 1-20 9-26z"/>
+            <path fill="${c[0]}" d="M124 34C92 30 76 54 82 78c4 15-3 23-11 28 21 5 37-6 38-24 1-13 7-24 22-30z"/>
+            <path fill="${c[1]}" d="M126 40c-24 2-34 22-30 42 3 15-2 24-9 31 20 1 33-12 32-29-1-14 4-22 15-28z"/>
+            <path fill="${c[2]}" d="M130 46c-17 5-23 22-19 38 3 13 0 22-6 30 17-2 27-15 25-30-2-12 1-20 9-26z"/>
           </g>
-          <path class="oreille" fill="#fff8ff" d="M116 44c-6-12-6-22-1-32 12 4 18 14 19 27z"/>
+          <path class="oreille" fill="${robe}" d="M116 44c-6-12-6-22-1-32 12 4 18 14 19 27z"/>
           <path class="oreille" fill="#ffb8d9" d="M120 38c-4-7-4-13-2-18 6 3 9 9 10 16z"/>
           <path fill="#ffe066" d="M140 36 165 1l-7 43z"/><path fill="none" stroke="#e39f00" stroke-width="2.600" stroke-linecap="round" d="m146 29 11.500 5.500m-6-13 7.500 3.500m-2-10.500 3.500 1.700"/>
-          <path fill="#fff8ff" d="M112 66c0-22 14-34 34-34 18 0 29 11 32 26 2 8 14 12 14 25 0 14-12 21-27 20-9 0-14 3-22 3-19 0-31-17-31-40z"/>
+          <path fill="${robe}" d="M112 66c0-22 14-34 34-34 18 0 29 11 32 26 2 8 14 12 14 25 0 14-12 21-27 20-9 0-14 3-22 3-19 0-31-17-31-40z"/>
           <path fill="#ffd3e8" d="M168 68c12-1 24 5 24 16 0 13-12 20-27 19-8-1-12-8-11-16 1-10 6-18 14-19z"/>
           <ellipse cx="180" cy="79" rx="2.400" ry="3.200" fill="#b8608c"/>
           <circle cx="134" cy="84" r="8" fill="#ff9dcb" opacity=".65"/>
@@ -1779,7 +1819,8 @@
           <path class="oeil-joie" fill="none" stroke="#3b1a5a" stroke-width="4.500" stroke-linecap="round" d="M139 69q9-12 18 0"/>
           <path class="sourire" fill="none" stroke="#a84a7a" stroke-width="3" stroke-linecap="round" d="M165 93q8 5 15-1"/>
           <path class="bouche" fill="#a83468" d="M163 90q9 3 18-1 0 13-9 13-8 0-9-12z"/>
-          <g class="meche"><path fill="#ff6fb3" d="M144 30c-16-6-28 2-30 17 10 1 16-3 20-8 0 8-3 13-7 17 14-1 24-12 17-26z"/><path fill="#b36bff" d="M142 30c-11-3-19 1-23 9 8 1 14-1 18-6 0 6-1 9-3 13 8-3 12-9 8-16z"/></g>
+          <g class="meche"><path fill="${c[2]}" d="M144 30c-16-6-28 2-30 17 10 1 16-3 20-8 0 8-3 13-7 17 14-1 24-12 17-26z"/><path fill="${c[1]}" d="M142 30c-11-3-19 1-23 9 8 1 14-1 18-6 0 6-1 9-3 13 8-3 12-9 8-16z"/></g>
+          ${t.tete || ''}
         </g>
       </g>
     </svg>`;
@@ -1834,39 +1875,86 @@
 
   function saluer() {
     const h = new Date().getHours(), el = document.getElementById('licorne-accueil');
-    if (!el.querySelector('svg')) el.innerHTML = licorne();
+    el.innerHTML = licorne(TENUES[maLicorne()]);
     animerLicorne('licorne-accueil', 'entre', false);
     document.getElementById('accueil-titre').textContent = (h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour') + ' Caly\u00a0!';
     document.getElementById('accueil-mot').textContent = pick(['On joue à quoi\u00a0?', 'Je suis contente de te voir\u00a0!', 'Tu choisis, je te suis\u00a0!', 'Un autocollant à gagner\u00a0!']);
     renderBoutonCollection();
   }
 
+  // ===== LICORNES COSTUMEES : une a gagner par page d'autocollants terminee =====
+  // c = 3 couleurs de criniere, robe = corps, loin = pattes du fond, dos/corps/tete = dessins ajoutes
+  const fleurSvg = (x, y, col) => `<g fill="${col}"><circle cx="${x}" cy="${y - 5}" r="4"/><circle cx="${x + 5}" cy="${y - 1}" r="4"/><circle cx="${x + 3}" cy="${y + 4}" r="4"/><circle cx="${x - 3}" cy="${y + 4}" r="4"/><circle cx="${x - 5}" cy="${y - 1}" r="4"/></g><circle cx="${x}" cy="${y}" r="3" fill="#ffe066"/>`;
+  const TENUES = {
+    tigre: { nom: 'La licorne tigre', c: ['#5a2a14', '#8a451f', '#b55a24'], robe: '#ffb152', loin: '#dd8d35',
+      corps: '<path fill="none" stroke="#5a2a14" stroke-width="5" stroke-linecap="round" d="M62 112l9 5M60 126h11M64 140l9-4M84 148v-10M98 149v-11M126 112l-10 3M122 126l-10 1"/>',
+      tete: '<path fill="none" stroke="#5a2a14" stroke-width="4" stroke-linecap="round" d="M119 62l8 2M118 73l8-1M166 47l-6 4M170 55l-6 3"/>' },
+    fee: { nom: 'La licorne fée', c: ['#ffd1f0', '#d9a8ff', '#a7c8ff'],
+      dos: '<g stroke="#fff" stroke-width="2"><path fill="#b9ecff" d="M88 102C72 30 14 22 22 62c5 24 38 40 66 40z"/><path fill="#e3c4ff" d="M86 104C58 82 22 92 34 112c10 14 36 8 52-8z"/></g>',
+      tete: '<path fill="#ffd23f" stroke="#e39f00" stroke-width="1.500" stroke-linejoin="round" d="m113 47-3-19 10 8 5-15 8 11 9-10 0 14z"/><circle cx="125" cy="37" r="3" fill="#ff5fa8"/>' },
+    cupcake: { nom: 'La licorne cupcake', c: ['#8a5a3c', '#fff0d8', '#ff8fbd'], robe: '#ffdcec', loin: '#f0b4d0',
+      corps: '<g stroke-width="4" stroke-linecap="round"><path stroke="#5cc8ff" d="m66 112 6 3M104 134l6-3"/><path stroke="#ffb400" d="m84 116 2 6M122 118l-6 3"/><path stroke="#b36bff" d="m70 130 6-3M94 140l6 2"/><path stroke="#3fcf8e" d="m104 116 1 6M82 138l-5 3"/></g>',
+      tete: '<path fill="none" stroke="#5fa045" stroke-width="3" stroke-linecap="round" d="M122 22q2-12 12-14"/><circle cx="121" cy="29" r="10" fill="#f0324b"/><circle cx="117.500" cy="25.500" r="3" fill="#fff" opacity=".8"/>' },
+    sirene: { nom: 'La licorne sirène', c: ['#0f9fb5', '#2fd0c0', '#8af0d0'], robe: '#d5fff6', loin: '#9fe0d8',
+      corps: '<g fill="none" stroke="#2fb9b0" stroke-width="2.600" stroke-linecap="round"><path d="M62 112q6 8 12 0q6 8 12 0q6 8 12 0q6 8 12 0M58 124q6 8 12 0q6 8 12 0q6 8 12 0q6 8 12 0q6 8 12 0M66 136q6 8 12 0q6 8 12 0q6 8 12 0q6 8 12 0"/></g>',
+      tete: '<path fill="#ff8f6b" stroke="#e8643f" stroke-width="2" stroke-linejoin="round" d="m122 18 5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z"/><circle cx="122" cy="34" r="2" fill="#fff"/>' },
+    astronaute: { nom: 'La licorne astronaute', c: ['#3d5afe', '#7c4dff', '#00c8ff'], loin: '#b9c3d6',
+      corps: '<rect x="66" y="112" width="38" height="24" rx="6" fill="#c9d3e6"/><circle cx="76" cy="121" r="4" fill="#ff4d6d"/><circle cx="88" cy="121" r="4" fill="#ffd23f"/><path stroke="#3d5afe" stroke-width="3" stroke-linecap="round" d="M74 130h22"/>',
+      tete: '<circle cx="148" cy="58" r="59" fill="#bfe8ff" fill-opacity=".2" stroke="#fff" stroke-width="5"/><path fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8" d="M187 30q9 12 10 26"/>' },
+    fleurs: { nom: 'La licorne des fleurs', c: ['#58c98b', '#ff9cc6', '#ffd76a'],
+      corps: fleurSvg(72, 120, '#ff8cc3') + fleurSvg(94, 134, '#8fd0ff') + fleurSvg(112, 120, '#ffb066'),
+      tete: fleurSvg(110, 50, '#ff8cc3') + fleurSvg(116, 38, '#8fd0ff') + fleurSvg(127, 30, '#ff7d7d') + fleurSvg(139, 27, '#c79aff') },
+    fete: { nom: 'La licorne de fête', c: ['#ffcf33', '#ff5f8f', '#38c8f0'],
+      corps: '<g><circle cx="68" cy="116" r="4" fill="#ff5f8f"/><circle cx="84" cy="124" r="4" fill="#38c8f0"/><circle cx="72" cy="134" r="4" fill="#ffcf33"/><circle cx="98" cy="136" r="4" fill="#8f5bff"/><circle cx="104" cy="118" r="4" fill="#3fcf8e"/></g>',
+      tete: '<path fill="#8f5bff" d="M104 44 112 2l24 27z"/><path fill="none" stroke="#ffcf33" stroke-width="4" d="m107 31 14-15m-13 26 21-21"/><circle cx="112" cy="3" r="6" fill="#ff5f8f"/>' },
+    rock: { nom: 'La licorne rock star', c: ['#2b2140', '#ff2f92', '#7a2cff'],
+      corps: '<path fill="#ffcf33" stroke="#e39f00" stroke-width="1.500" stroke-linejoin="round" d="m92 104-18 20h11l-7 18 21-23H88z"/>',
+      tete: '<path stroke="#ff2f92" stroke-width="5" stroke-linecap="round" d="M136 62l-20-6"/><path fill="#33204f" stroke="#ff2f92" stroke-width="4" stroke-linejoin="round" d="m150 44 6.500 14 15 2-11 10.500 3 15.500-13.500-7.500-13.500 7.500 3-15.500-11-10.500 15-2z"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="m145 62 5-5"/>' },
+    championne: { nom: 'La licorne championne', c: ['#ff4d4d', '#ff9f1c', '#ffd23f'],
+      corps: '<path fill="none" stroke="#2f7dff" stroke-width="7" stroke-linejoin="round" d="m92 100 16 24 18-20"/><circle cx="108" cy="130" r="12" fill="#ffd23f" stroke="#e39f00" stroke-width="2.500"/><path fill="none" stroke="#a86a00" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" d="m104 127 5-4v13"/>',
+      tete: '<path fill="none" stroke="#2f7dff" stroke-width="9" stroke-linecap="round" d="M115 56q20-20 53-9"/><path fill="none" stroke="#fff" stroke-width="2.500" d="M115 56q20-20 53-9"/>' },
+    foret: { nom: 'La licorne de la forêt', c: ['#2f8f4e', '#63c063', '#b6e36a'], robe: '#f2e2c8', loin: '#d0b892',
+      corps: '<g fill="#fff"><circle cx="68" cy="114" r="5"/><circle cx="84" cy="122" r="4"/><circle cx="70" cy="130" r="4"/><circle cx="98" cy="134" r="5"/><circle cx="106" cy="118" r="4"/></g>',
+      tete: '<path fill="#fff3df" d="M116 30h14l2 16h-18z"/><path fill="#e8364f" d="M102 32c2-26 40-26 42 0q-21 7-42 0z"/><g fill="#fff"><circle cx="114" cy="24" r="4"/><circle cx="128" cy="19" r="4"/><circle cx="135" cy="28" r="3"/></g><path fill="#63c063" d="M104 50q-14-2-16-14 14 0 16 14z"/>' },
+    ferme: { nom: 'La licorne fermière', c: ['#c97a1e', '#f0a830', '#ffd56b'], loin: '#d8d0dc',
+      corps: '<g fill="#5a4a5e"><path d="M60 108q12-10 20 0t-4 16q-16 4-16-16z"/><path d="M92 126q14-6 18 5t-12 12q-14-2-6-17z"/><circle cx="72" cy="138" r="5"/></g>',
+      tete: '<g transform="rotate(-16 128 34)"><path fill="#f7cf6b" d="M106 36q2-28 23-28t23 28z"/><path fill="#e2483d" d="M105 29h48v8h-48z"/><ellipse cx="129" cy="38" rx="42" ry="7" fill="#e9b647"/></g>' },
+    aventure: { nom: 'La licorne aventurière', c: ['#7a4326', '#c2773c', '#f0b878'],
+      dos: '<path fill="#d92f3f" d="M104 98C70 74 50 92 14 72c8 26 40 34 88 40z"/>',
+      corps: '<path fill="none" stroke="#f04a55" stroke-width="13" stroke-linecap="round" d="M98 100q16 14 36 6"/>',
+      tete: '<path fill="none" stroke="#6b4226" stroke-width="7" stroke-linecap="round" d="M114 54q18-22 52-10"/><g fill="#8fe0ff" stroke="#d99a2b" stroke-width="4"><circle cx="138" cy="42" r="10"/><circle cx="160" cy="42" r="9"/></g><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="m133 41 4-4m19 4 4-4"/>' }
+  };
+
   // ===== AUTOCOLLANTS : un nouveau a chaque partie terminee, quel que soit le score =====
-  // Les albums s'ouvrent l'un apres l'autre. Pour en ajouter un : une ligne de plus, sans emoji deja utilise.
-  const STICKERS_KEY = 'caly-autocollants';
+  // Les albums s'ouvrent l'un apres l'autre. Une page = un theme, 12 autocollants, une licorne costumee.
+  const STICKERS_KEY = 'caly-autocollants', LICORNE_KEY = 'caly-licorne';
+  const NOMS = {};
+  const page = (nom, tenue, fond, liste) => ({ nom, tenue, fond, liste: liste.split(', ').map(x => {
+    const i = x.indexOf(' '), s = x.slice(0, i);
+    NOMS[s] = x.slice(i + 1);
+    return s;
+  }) });
   const ALBUMS = [
-    { trophee: '🏆', pages: {
-      'Animaux':      '🐶 🐱 🐰 🦊 🐼 🐨 🦁 🐯 🐸 🐵 🐧 🦉',
-      'Magie':        '🦄 🧚 👑 🌈 🌙 🌟 🔮 🏰 🦋 🌸 🐉 🎀',
-      'Gourmandises': '🍓 🍒 🍉 🍦 🧁 🍩 🍪 🍭 🍫 🎂 🍕 🍿' } },
-    { trophee: '🏅', pages: {
-      'La mer':       '🐬 🐳 🐙 🦀 🐠 🐡 🦈 🐢 🐚 🦞 🦐 ⛵',
-      'L\'espace':    '🚀 🪐 👽 🛸 🌍 ☀️ 🌕 ☄️ 👩‍🚀 🛰️ 🤖 👾',
-      'Le jardin':    '🌷 🌻 🌹 🌺 🌼 🍀 🌵 🍄 🐝 🐞 🐌 🌳' } },
-    { trophee: '💎', pages: {
-      'La fête':      '🎈 🎁 🎊 🪁 🎠 🎡 🎢 🎪 🤹 🎭 🎆 🥳',
-      'Les artistes': '🎸 🎹 🥁 🎺 🎻 🎤 🎨 🖍️ 🎬 📷 🩰 🎧',
-      'Le sport':     '⚽ 🏀 🎾 🏐 🛹 🚲 🏊 🤸 ⛸️ 🏓 🥋 🎳' } },
-    { trophee: '🎖️', pages: {
-      'La nature':    '🦒 🐘 🦓 🦛 🐊 🦜 🦩 🦥 🐿️ 🦔 🐻 🐺',
-      'La ferme':     '🐴 🐮 🐷 🐑 🐔 🐤 🦆 🐐 🦃 🚜 🌽 🥕',
-      'Les voyages':  '✈️ 🚂 🚁 🚢 🗼 🗽 🏝️ ⛰️ 🏕️ 🚌 🗺️ 🌋' } }
-  ].map(a => {
-    const pages = Object.keys(a.pages).map(nom => ({ nom, liste: a.pages[nom].split(' ') }));
-    return { trophee: a.trophee, pages, liste: [].concat(...pages.map(p => p.liste)) };
-  });
+    { trophee: '🏆', pages: [
+      page('Animaux', 'tigre', '#ffe3b0,#ffbf7a', '🐶 le chien, 🐱 le chat, 🐰 le lapin, 🦊 le renard, 🐼 le panda, 🐨 le koala, 🦁 le lion, 🐯 le tigre, 🐸 la grenouille, 🐵 le singe, 🐧 le pingouin, 🦉 le hibou'),
+      page('Magie', 'fee', '#f3d9ff,#c9a4ff', '🦄 la licorne, 🧚 la fée, 👑 la couronne, 🌈 l\'arc-en-ciel, 🌙 la lune, 🌟 l\'étoile, 🔮 la boule magique, 🏰 le château, 🦋 le papillon, 🌸 la fleur de cerisier, 🐉 le dragon, 🎀 le ruban'),
+      page('Gourmandises', 'cupcake', '#ffe0ee,#ff9fc8', '🍓 la fraise, 🍒 les cerises, 🍉 la pastèque, 🍦 la glace, 🧁 le petit gâteau, 🍩 le beignet, 🍪 le biscuit, 🍭 la sucette, 🍫 le chocolat, 🎂 le gâteau, 🍕 la pizza, 🍿 le popcorn')] },
+    { trophee: '🏅', pages: [
+      page('La mer', 'sirene', '#c4f5ff,#5cc4ee', '🐬 le dauphin, 🐳 la baleine, 🐙 la pieuvre, 🦀 le crabe, 🐠 le poisson, 🐡 le poisson-globe, 🦈 le requin, 🐢 la tortue, 🐚 le coquillage, 🦞 le homard, 🦐 la crevette, ⛵ le voilier'),
+      page('L\'espace', 'astronaute', '#c3cbff,#7f86ea', '🚀 la fusée, 🪐 la planète, 👽 l\'extraterrestre, 🛸 la soucoupe volante, 🌍 la Terre, ☀️ le soleil, 🌕 la pleine lune, ☄️ la comète, 👩‍🚀 l\'astronaute, 🛰️ le satellite, 🤖 le robot, 👾 le petit monstre'),
+      page('Le jardin', 'fleurs', '#e4f9c4,#9bdc82', '🌷 la tulipe, 🌻 le tournesol, 🌹 la rose, 🌺 la fleur rouge, 🌼 la fleur jaune, 🍀 le trèfle, 🌵 le cactus, 🍄 le champignon, 🐝 l\'abeille, 🐞 la coccinelle, 🐌 l\'escargot, 🌳 l\'arbre')] },
+    { trophee: '💎', pages: [
+      page('La fête', 'fete', '#fff0b8,#ffc65c', '🎈 le ballon, 🎁 le cadeau, 🎊 les confettis, 🪁 le cerf-volant, 🎠 le manège, 🎡 la grande roue, 🎢 les montagnes russes, 🎪 le cirque, 🤹 le jongleur, 🎭 le théâtre, 🎆 le feu d\'artifice, 🥳 la fête'),
+      page('Les artistes', 'rock', '#ffd3e2,#f48bc0', '🎸 la guitare, 🎹 le piano, 🥁 le tambour, 🎺 la trompette, 🎻 le violon, 🎤 le micro, 🎨 la peinture, 🖍️ le crayon, 🎬 le cinéma, 📷 la photo, 🩰 la danse, 🎧 la musique'),
+      page('Le sport', 'championne', '#cdeaff,#86bdf7', '⚽ le football, 🏀 le basket, 🎾 le tennis, 🏐 le volley, 🛹 la planche à roulettes, 🚲 le vélo, 🏊 la natation, 🤸 la gymnastique, ⛸️ le patin à glace, 🏓 le ping-pong, 🥋 le judo, 🎳 le bowling')] },
+    { trophee: '🎖️', pages: [
+      page('La nature', 'foret', '#d8f5cf,#86cf9b', '🦒 la girafe, 🐘 l\'éléphant, 🦓 le zèbre, 🦛 l\'hippopotame, 🐊 le crocodile, 🦜 le perroquet, 🦩 le flamant rose, 🦥 le paresseux, 🐿️ l\'écureuil, 🦔 le hérisson, 🐻 l\'ours, 🐺 le loup'),
+      page('La ferme', 'ferme', '#fff0c4,#f0cb77', '🐴 le cheval, 🐮 la vache, 🐷 le cochon, 🐑 le mouton, 🐔 la poule, 🐤 le poussin, 🦆 le canard, 🐐 la chèvre, 🦃 la dinde, 🚜 le tracteur, 🌽 le maïs, 🥕 la carotte'),
+      page('Les voyages', 'aventure', '#d3f3f5,#8bd0da', '✈️ l\'avion, 🚂 le train, 🚁 l\'hélicoptère, 🚢 le bateau, 🗼 la tour, 🗽 la statue, 🏝️ l\'île, ⛰️ la montagne, 🏕️ le camping, 🚌 le bus, 🗺️ la carte, 🌋 le volcan')] }
+  ].map(a => Object.assign(a, { liste: [].concat(...a.pages.map(p => p.liste)) }));
+  const PAGES = [].concat(...ALBUMS.map(a => a.pages));
   const TOUS_STICKERS = [].concat(...ALBUMS.map(a => a.liste));
-  let albumVu = 0;
+  let albumVu = 0, surprise = null;
 
   function getStickers() {
     try {
@@ -1874,7 +1962,18 @@
       return Array.isArray(s) ? s.filter(x => TOUS_STICKERS.indexOf(x) !== -1) : [];
     } catch (e) { return []; }
   }
-  function manquants(album, eus) { return album.liste.filter(s => eus.indexOf(s) === -1); }
+  // Marche pour un album comme pour une page
+  function manquants(groupe, eus) { return groupe.liste.filter(s => eus.indexOf(s) === -1); }
+
+  // Deux autocollants brillants par page
+  function estBrillant(s) { return PAGES.some(p => p.liste.indexOf(s) % 6 === 5); }
+  function dessinSticker(s) { return `<span class="colle${estBrillant(s) ? ' brillant' : ''}"><span>${s}</span></span>`; }
+
+  // La licorne choisie par Caly pour l'accueil (seulement si elle est gagnee)
+  function maLicorne() {
+    const cle = localStorage.getItem(LICORNE_KEY), p = PAGES.find(x => x.tenue === cle);
+    return p && !manquants(p, getStickers()).length ? cle : '';
+  }
 
   // L'album en cours : le premier qui n'est pas termine (ou le dernier si tout est fini)
   function albumEnCours(eus) {
@@ -1884,24 +1983,36 @@
 
   // A appeler a la fin de chaque partie, une fois l'ecran de resultat rempli
   function recompenser() {
-    document.getElementById('licorne-fin').innerHTML = licorne();
+    document.getElementById('licorne-fin').innerHTML = licorne(TENUES[maLicorne()]);
     animerLicorne('licorne-fin', 'danse', true);
     etincelles('licorne-fin', 10);
     const eus = getStickers(), n = albumEnCours(eus), album = ALBUMS[n];
-    const reste = manquants(album, eus);
     const zone = document.getElementById('recompense');
-    if (!reste.length) {
+    surprise = null;
+    // On complete d'abord la page la plus avancee, pour gagner une licorne regulierement
+    const p = album.pages.filter(x => manquants(x, eus).length)
+      .sort((a, b) => manquants(a, eus).length - manquants(b, eus).length)[0];
+    if (!p) {
       zone.innerHTML = '<p>Tous tes albums sont complets ! 👏</p>';
       return;
     }
-    const nouveau = pick(reste);
-    localStorage.setItem(STICKERS_KEY, JSON.stringify(eus.concat(nouveau)));
-    zone.innerHTML = `<span class="autocollant">${nouveau}</span><p>Un nouvel autocollant !</p>`;
-    if (reste.length > 1) return;
-    // C'etait le dernier : l'album est termine
-    zone.innerHTML = `<span class="autocollant">${nouveau}</span><span class="autocollant trophee">${album.trophee}</span>` +
-      `<p>Album ${n + 1} terminé !${ALBUMS[n + 1] ? `<br>L'album ${n + 2} est ouvert.` : ''}</p>`;
-    confetti(150);
+    const nouveau = pick(manquants(p, eus)), apres = eus.concat(nouveau);
+    localStorage.setItem(STICKERS_KEY, JSON.stringify(apres));   // gagne meme si elle n'ouvre pas le cadeau
+    surprise = { s: nouveau, tenue: manquants(p, apres).length ? '' : p.tenue, album: manquants(album, apres).length ? -1 : n };
+    zone.innerHTML = '<button class="cadeau" onclick="ouvrirSurprise()"><span>🎁</span>Ouvre ta surprise !</button>';
+  }
+
+  function ouvrirSurprise() {
+    if (!surprise) return;
+    const g = surprise, zone = document.getElementById('recompense');
+    surprise = null;
+    zone.innerHTML = dessinSticker(g.s) + `<p>${estBrillant(g.s) ? 'Un brillant ! ✨<br>' : ''}${NOMS[g.s]}` +
+      (g.album >= 0 ? `<br>Album ${g.album + 1} terminé ! ${ALBUMS[g.album].trophee}` : '') + '</p>';
+    etincelles('recompense', 10);
+    if (g.tenue) { confetti(150); setTimeout(() => {
+      if (document.getElementById('result-screen').classList.contains('active')) voirLicorne(g.tenue, true);
+    }, 1800); }
+    speak(NOMS[g.s]);
   }
 
   function renderBoutonCollection() {
@@ -1927,9 +2038,41 @@
         `<span>${i > ouvert ? '🔒' : fini ? a.trophee : '📖'}</span>Album ${i + 1}</button>`;
     }).join('');
     document.getElementById('collection-pages').innerHTML =
-      (reste ? '' : `<div class="album-fini"><span class="autocollant trophee">${album.trophee}</span>Album ${albumVu + 1} terminé, bravo Caly !</div>`) +
-      album.pages.map(p => `<section><h2>${p.nom}</h2><div class="album">` + p.liste.map(s =>
-        eus.indexOf(s) !== -1 ? `<span class="autocollant">${s}</span>` : '<span class="a-trouver">?</span>').join('') + '</div></section>').join('');
+      (reste ? '' : `<div class="album-fini"><span>${album.trophee}</span>Album ${albumVu + 1} terminé, bravo Caly !</div>`) +
+      album.pages.map(p => {
+        const m = manquants(p, eus).length;
+        return `<section class="page-album" style="background:linear-gradient(160deg,${p.fond})"><h2>${p.nom}</h2><div class="album">` +
+          p.liste.map(s => eus.indexOf(s) !== -1
+            ? `<button class="place" onclick="voirSticker('${s}')" aria-label="${NOMS[s]}">${dessinSticker(s)}</button>`
+            : `<span class="place vide" role="img" aria-label="À trouver"><span>${s}</span></span>`).join('') + '</div>' +
+          `<button class="prix${m ? ' cache' : ''}" ${m ? 'disabled' : `onclick="voirLicorne('${p.tenue}')"`}>` +
+          `<span class="licorne fige">${licorne(TENUES[p.tenue])}</span>` +
+          `<span>${m ? `Encore ${m} autocollant${m > 1 ? 's' : ''} pour gagner cette licorne` : TENUES[p.tenue].nom}</span></button></section>`;
+      }).join('');
+  }
+
+  // ===== EN GRAND : toucher un autocollant ou une licorne gagnee =====
+  function ouvrirGrand(dessin, nom, bouton) {
+    document.getElementById('grand-dessin').innerHTML = dessin;
+    document.getElementById('grand-nom').textContent = nom;
+    document.getElementById('grand-choix').innerHTML = bouton || '';
+    const d = document.getElementById('grand');
+    if (!d.open) d.showModal();
+    speak(nom);
+  }
+  function voirSticker(s) { ouvrirGrand(dessinSticker(s), NOMS[s]); }
+
+  function voirLicorne(cle, gagnee) {
+    const choisie = maLicorne() === cle;
+    ouvrirGrand(`<div class="licorne" id="licorne-grand">${licorne(TENUES[cle])}</div>`,
+      (gagnee ? 'Tu as gagné ' + TENUES[cle].nom.replace('La', 'la') + ' !' : TENUES[cle].nom),
+      `<button class="replay-btn" onclick="choisirLicorne('${choisie ? '' : cle}')">${choisie ? 'Reprendre ma première licorne' : 'Je la veux à l\'accueil !'}</button>`);
+    animerLicorne('licorne-grand', 'danse', true);
+  }
+  function choisirLicorne(cle) {
+    localStorage.setItem(LICORNE_KEY, cle);
+    document.getElementById('grand').close();
+    goHome();
   }
 
   // ===== ESPACE PARENT =====
