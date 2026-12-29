@@ -122,6 +122,21 @@
     .autocollant, .a-trouver { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 50%; }
     .autocollant { background: white; font-size: 2.3rem; }
     .a-trouver   { border: 2px dashed rgba(255,255,255,0.3); color: rgba(255,255,255,0.45); font-size: 1.4rem; font-weight: 900; }
+    .albums-onglets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+    .onglet-album {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      min-height: 62px; padding: 6px 2px;
+      background: #2b1249; color: white;
+      border: 2px solid rgba(255,255,255,0.3); border-radius: 16px;
+      font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 900; cursor: pointer;
+    }
+    .onglet-album span { font-size: 1.4rem; line-height: 1.2; }
+    .onglet-album.actif { background: #c79aff; border-color: #c79aff; color: #2b0a55; }
+    .onglet-album:disabled { opacity: 0.55; cursor: default; }
+    .onglet-album:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+    .autocollant.trophee { background: var(--yellow); }
+    .album-fini { display: flex; align-items: center; gap: 14px; color: white; font-size: 1.15rem; font-weight: 900; }
+    .album-fini .autocollant { width: 72px; flex-shrink: 0; }
     #recompense  { display: flex; align-items: center; justify-content: center; gap: 14px; color: white; font-size: 1.1rem; font-weight: 900; }
     #recompense .autocollant { width: 72px; font-size: 2.6rem; animation: coller 0.5s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
     @keyframes coller { from { transform: scale(2.4) rotate(-25deg); opacity: 0; } }
@@ -763,6 +778,7 @@
       <button class="back-btn" onclick="goHome()">← Retour</button>
       <div class="lec-progress" id="collection-total"></div>
     </div>
+    <div id="collection-albums" class="albums-onglets"></div>
     <div id="collection-pages" class="collection-pages"></div>
   </div>
 
@@ -1629,13 +1645,31 @@
   }
 
   // ===== AUTOCOLLANTS : un nouveau a chaque partie terminee, quel que soit le score =====
+  // Les albums s'ouvrent l'un apres l'autre. Pour en ajouter un : une ligne de plus, sans emoji deja utilise.
   const STICKERS_KEY = 'caly-autocollants';
-  const STICKERS = {
-    'Animaux':      ['🐶', '🐱', '🐰', '🦊', '🐼', '🐨', '🦁', '🐯', '🐸', '🐵', '🐧', '🦉'],
-    'Magie':        ['🦄', '🧚', '👑', '🌈', '🌙', '🌟', '🔮', '🏰', '🦋', '🌸', '🐉', '🎀'],
-    'Gourmandises': ['🍓', '🍒', '🍉', '🍦', '🧁', '🍩', '🍪', '🍭', '🍫', '🎂', '🍕', '🍿']
-  };
-  const TOUS_STICKERS = [].concat(...Object.values(STICKERS));
+  const ALBUMS = [
+    { trophee: '🏆', pages: {
+      'Animaux':      '🐶 🐱 🐰 🦊 🐼 🐨 🦁 🐯 🐸 🐵 🐧 🦉',
+      'Magie':        '🦄 🧚 👑 🌈 🌙 🌟 🔮 🏰 🦋 🌸 🐉 🎀',
+      'Gourmandises': '🍓 🍒 🍉 🍦 🧁 🍩 🍪 🍭 🍫 🎂 🍕 🍿' } },
+    { trophee: '🏅', pages: {
+      'La mer':       '🐬 🐳 🐙 🦀 🐠 🐡 🦈 🐢 🐚 🦞 🦐 ⛵',
+      'L\'espace':    '🚀 🪐 👽 🛸 🌍 ☀️ 🌕 ☄️ 👩‍🚀 🛰️ 🤖 👾',
+      'Le jardin':    '🌷 🌻 🌹 🌺 🌼 🍀 🌵 🍄 🐝 🐞 🐌 🌳' } },
+    { trophee: '💎', pages: {
+      'La fête':      '🎈 🎁 🎊 🪁 🎠 🎡 🎢 🎪 🤹 🎭 🎆 🥳',
+      'Les artistes': '🎸 🎹 🥁 🎺 🎻 🎤 🎨 🖍️ 🎬 📷 🩰 🎧',
+      'Le sport':     '⚽ 🏀 🎾 🏐 🛹 🚲 🏊 🤸 ⛸️ 🏓 🥋 🎳' } },
+    { trophee: '🎖️', pages: {
+      'La nature':    '🦒 🐘 🦓 🦛 🐊 🦜 🦩 🦥 🐿️ 🦔 🐻 🐺',
+      'La ferme':     '🐴 🐮 🐷 🐑 🐔 🐤 🦆 🐐 🦃 🚜 🌽 🥕',
+      'Les voyages':  '✈️ 🚂 🚁 🚢 🗼 🗽 🏝️ ⛰️ 🏕️ 🚌 🗺️ 🌋' } }
+  ].map(a => {
+    const pages = Object.keys(a.pages).map(nom => ({ nom, liste: a.pages[nom].split(' ') }));
+    return { trophee: a.trophee, pages, liste: [].concat(...pages.map(p => p.liste)) };
+  });
+  const TOUS_STICKERS = [].concat(...ALBUMS.map(a => a.liste));
+  let albumVu = 0;
 
   function getStickers() {
     try {
@@ -1643,35 +1677,60 @@
       return Array.isArray(s) ? s.filter(x => TOUS_STICKERS.indexOf(x) !== -1) : [];
     } catch (e) { return []; }
   }
+  function manquants(album, eus) { return album.liste.filter(s => eus.indexOf(s) === -1); }
+
+  // L'album en cours : le premier qui n'est pas termine (ou le dernier si tout est fini)
+  function albumEnCours(eus) {
+    const i = ALBUMS.findIndex(a => manquants(a, eus).length > 0);
+    return i === -1 ? ALBUMS.length - 1 : i;
+  }
 
   // A appeler a la fin de chaque partie, une fois l'ecran de resultat rempli
   function recompenser() {
     document.getElementById('licorne-fin').innerHTML = licorne(true);
-    const eus = getStickers();
-    const reste = TOUS_STICKERS.filter(s => eus.indexOf(s) === -1);
+    const eus = getStickers(), n = albumEnCours(eus), album = ALBUMS[n];
+    const reste = manquants(album, eus);
     const zone = document.getElementById('recompense');
     if (!reste.length) {
-      zone.innerHTML = '<p>Ta collection est complète ! 👏</p>';
+      zone.innerHTML = '<p>Tous tes albums sont complets ! 👏</p>';
       return;
     }
     const nouveau = pick(reste);
     localStorage.setItem(STICKERS_KEY, JSON.stringify(eus.concat(nouveau)));
     zone.innerHTML = `<span class="autocollant">${nouveau}</span><p>Un nouvel autocollant !</p>`;
+    if (reste.length > 1) return;
+    // C'etait le dernier : l'album est termine
+    zone.innerHTML = `<span class="autocollant">${nouveau}</span><span class="autocollant trophee">${album.trophee}</span>` +
+      `<p>Album ${n + 1} terminé !${ALBUMS[n + 1] ? `<br>L'album ${n + 2} est ouvert.` : ''}</p>`;
+    confetti(150);
   }
 
   function renderBoutonCollection() {
-    const eus = getStickers();
+    const eus = getStickers(), n = albumEnCours(eus), album = ALBUMS[n];
     document.getElementById('collection-apercu').textContent = eus.length ? eus[eus.length - 1] : '🎁';
-    document.getElementById('collection-compte').textContent = eus.length + ' / ' + TOUS_STICKERS.length;
+    document.getElementById('collection-compte').textContent = (album.liste.length - manquants(album, eus).length) + ' / ' + album.liste.length;
   }
 
   function ouvrirCollection() {
-    const eus = getStickers();
-    document.getElementById('collection-total').textContent = eus.length + ' / ' + TOUS_STICKERS.length;
-    document.getElementById('collection-pages').innerHTML = Object.keys(STICKERS).map(nom =>
-      `<section><h2>${nom}</h2><div class="album">` + STICKERS[nom].map(s =>
-        eus.indexOf(s) !== -1 ? `<span class="autocollant">${s}</span>` : '<span class="a-trouver">?</span>').join('') + '</div></section>').join('');
+    albumVu = albumEnCours(getStickers());
+    renderCollection();
     showScreen('collection-screen');
+  }
+  function voirAlbum(n) { albumVu = n; renderCollection(); }
+
+  function renderCollection() {
+    const eus = getStickers(), ouvert = albumEnCours(eus), album = ALBUMS[albumVu];
+    const reste = manquants(album, eus).length;
+    document.getElementById('collection-total').textContent = (album.liste.length - reste) + ' / ' + album.liste.length;
+    document.getElementById('collection-albums').innerHTML = ALBUMS.map((a, i) => {
+      const fini = !manquants(a, eus).length;
+      return `<button class="onglet-album${i === albumVu ? ' actif' : ''}" ${i > ouvert ? 'disabled' : `onclick="voirAlbum(${i})"`} aria-label="Album ${i + 1}${i > ouvert ? ', pas encore ouvert' : ''}">` +
+        `<span>${i > ouvert ? '🔒' : fini ? a.trophee : '📖'}</span>Album ${i + 1}</button>`;
+    }).join('');
+    document.getElementById('collection-pages').innerHTML =
+      (reste ? '' : `<div class="album-fini"><span class="autocollant trophee">${album.trophee}</span>Album ${albumVu + 1} terminé, bravo Caly !</div>`) +
+      album.pages.map(p => `<section><h2>${p.nom}</h2><div class="album">` + p.liste.map(s =>
+        eus.indexOf(s) !== -1 ? `<span class="autocollant">${s}</span>` : '<span class="a-trouver">?</span>').join('') + '</div></section>').join('');
   }
 
   // ===== ESPACE PARENT =====
