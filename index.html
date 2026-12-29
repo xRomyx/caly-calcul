@@ -1385,6 +1385,7 @@
     loadQuestion();
   }
 
+  const ECRAN_TACTILE = matchMedia('(pointer: coarse)').matches;
   function loadQuestion() {
     const q   = questions[current];
     const inp = document.getElementById('answer-input');
@@ -1410,7 +1411,9 @@
 
     updateScore();
     renderDots();
-    inp.focus();
+    // Sur telephone, Caly repond avec le pave de l'app : le clavier du telephone ne doit jamais s'ouvrir
+    inp.readOnly = ECRAN_TACTILE;
+    if (!ECRAN_TACTILE) inp.focus();
   }
 
   // ===== MOTS ECLAIR =====
