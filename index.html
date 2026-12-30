@@ -764,6 +764,25 @@
     .sons-btn.bon { border-color: var(--green); background: rgba(107,255,179,0.2); opacity: 1; }
     .sons-btn.faux { border-color: var(--pink); opacity: 1; }
     .sons-btn:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+    /* Memory des sons */
+    #mem-choix { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+    #mem-choix p { margin: 0; color: white; font-size: 1.2rem; font-weight: 800; text-align: center; }
+    .mem-mode { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; background: #7fc8ff; color: #00294d; border: none; border-radius: 22px; font-family: 'Nunito', sans-serif; font-size: 1.15rem; font-weight: 900; text-align: left; cursor: pointer; }
+    .mem-mode span { display: flex; gap: 6px; flex-shrink: 0; }
+    .mem-mode i { display: flex; align-items: center; justify-content: center; width: 46px; height: 56px; background: white; border-radius: 10px; font-style: normal; font-size: 1.3rem; }
+    #mem-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 460px; }
+    .mem-carte { position: relative; height: clamp(110px, 18vh, 150px); padding: 0; background: none; border: none; cursor: pointer; perspective: 600px; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .mem-dos, .mem-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 18px; backface-visibility: hidden; transition: transform 0.35s; }
+    .mem-dos { background: linear-gradient(135deg, var(--purple), var(--pink)); border: 3px solid rgba(255,255,255,0.6); font-size: 2.4rem; }
+    .mem-face { background: white; border: 3px solid #c79aff; color: #3b1a5a; font-size: 1.75rem; font-weight: 900; transform: rotateY(180deg); }
+    .mem-face.image { font-size: 3.4rem; }
+    .ouverte .mem-dos { transform: rotateY(-180deg); }
+    .ouverte .mem-face { transform: none; }
+    .trouvee .mem-face { background: #d8ffe9; border-color: var(--green); }
+    .mem-carte:focus-visible, .mem-mode:focus-visible { outline: 3px solid white; outline-offset: 2px; border-radius: 20px; }
+    @media (prefers-reduced-motion: reduce) { .mem-dos, .mem-face { transition: none; } }
+    /* Petit telephone : l'accueil reste sur un seul ecran */
+    @media (max-width: 700px) and (max-height: 820px) { #home-screen { gap: 10px; } .jeu { min-height: 46px; padding-top: 6px; padding-bottom: 6px; } }
     /* Mots eclair */
     .ecl-mot { min-height: 130px; display: flex; align-items: center; justify-content: center; text-align: center; color: white; font-weight: 900; font-size: clamp(2.8rem, 14vw, 4.5rem); }
     .ecl-mot.consigne { font-size: 1.3rem; font-weight: 700; line-height: 1.45; }
@@ -931,6 +950,7 @@
         <button class="jeu" onclick="startLecture()"><span class="jeu-signe">📖</span>Lire des mots</button>
         <button class="jeu" onclick="startEclair()"><span class="jeu-signe">⚡</span>Mots éclair</button>
         <button class="jeu" onclick="startExercice()"><span class="jeu-signe">👏</span>Syllabes</button>
+        <button class="jeu large" onclick="startMemory()"><span class="jeu-signe">🃏</span>Memory des sons</button>
       </div>
     </section>
 
@@ -1029,6 +1049,20 @@
       <button class="lu-btn" id="sons-lire" onclick="lireSons()">🔊 Écouter</button>
       <button class="lu-btn" id="sons-suivant" onclick="suivantSon()">Suivant →</button>
     </div>
+  </div>
+
+  <!-- Ecran Memory des sons -->
+  <div id="memory-screen" class="screen">
+    <div class="score-bar">
+      <button class="back-btn" onclick="goHome()">← Retour</button>
+      <div id="mem-essais" class="lec-progress"></div>
+    </div>
+    <div id="mem-choix">
+      <p>Retourne deux cartes et retrouve les paires !</p>
+      <button class="mem-mode" onclick="jouerMemory('meme')">Les 2 mêmes sons <span><i>ou</i><i>ou</i></span></button>
+      <button class="mem-mode" onclick="jouerMemory('image')">Le son et son image <span><i>ou</i><i>🐑</i></span></button>
+    </div>
+    <div id="mem-grille"></div>
   </div>
 
   <!-- Ecran Mots eclair -->
@@ -1719,7 +1753,7 @@
     un:  { p: 'un', non: 'ou on en',   mots: '[un] 1️⃣, l[un]di *, br[un] *' },
     oin: { p: 'oin', non: 'oi on ou',  mots: 'p[oin]g ✊, l[oin] *, m[oin]s *, c[oin] *' },
     'œu': { p: 'eu', non: 'ou oi on',  mots: '[œu]f 🥚, c[œu]r ❤️, n[œu]d 🎀' },
-    ail: { p: 'ay', non: 'ai eil ouill', mots: '[ail] 🧄, méd[ail]le 🏅, trav[ail] *, p[ail]le *' },
+    ail: { p: 'ay', non: 'ai eil ouill', mots: '[ail] *, méd[ail]le 🏅, trav[ail] *, p[ail]le *' },
     eil: { p: 'èy', non: 'ail ei euil', mots: 'sol[eil] ☀️, rév[eil] ⏰, or[eil]le 👂, ab[eil]le 🐝, bout[eil]le 🍾' },
     euil: { p: 'euy', non: 'eil eu ouill', mots: 'écur[euil] 🐿️, f[euil]le 🍂, faut[euil] *' },
     ouill: { p: 'ouy', non: 'ou ail euil', mots: 'gren[ouill]e 🐸, citr[ouill]e 🎃, n[ouill]es 🍜' },
@@ -1781,15 +1815,16 @@
     localStorage.setItem(SONS_KEY, JSON.stringify(s));
   }
   // Au plus 3 sons a revoir par partie, pour qu'elle reussisse aussi ; jamais deux fois la meme prononciation
-  function choisirSons() {
+  function choisirSons(nombre) {
+    const total = nombre || TOTAL / 2;
     const s = getSons(), pris = [];
     const ordre = Object.keys(SONS).map(cle => ({ cle, rang: (cle in s ? s[cle] : 1) + Math.random() * 2 })).sort((a, b) => a.rang - b.rang).map(x => x.cle);
     const prendre = (liste, max) => liste.forEach(c => {
       if (pris.length < max && !pris.some(x => SONS[x].p === SONS[c].p)) pris.push(c);
     });
     prendre(ordre.filter(c => s[c] < 1), 3);
-    prendre(ordre.filter(c => !(s[c] < 1)), TOTAL / 2);
-    prendre(ordre, TOTAL / 2);
+    prendre(ordre.filter(c => !(s[c] < 1)), total);
+    prendre(ordre, total);
     return pris;
   }
 
@@ -1915,6 +1950,106 @@
       groupe('🌱 En cours', cles.filter(c => s[c] >= 1 && s[c] < 2.5)) +
       groupe('🌟 Bien connus', cles.filter(c => s[c] >= 2.5)) +
       groupe('Pas encore vus', cles.filter(c => !(c in s)));
+  }
+
+  // ===== MEMORY DES SONS =====
+  // Ce que la voix dit pour chaque son. Sans texte ici, elle dit seulement le mot exemple (son mal lu tout seul).
+  const DIRE_SON = {
+    ou: 'ou', on: 'on', om: 'on', an: 'an', en: 'an', am: 'an', em: 'an', in: 'hein', ain: 'hein', ein: 'hein', im: 'hein', un: 'un',
+    eau: 'eau', au: 'eau', eu: 'eux', 'œu': 'eux', er: 'é', ail: 'aïe', euil: 'œil', ouill: 'ouille',
+    elle: 'elle', ette: 'ette', enne: 'enne', esse: 'esse', erre: 'erre', omme: 'omme', onne: 'onne', otte: 'hotte', asse: 'asse',
+    oi: 'ouah', oin: 'ouin', ai: 'haie', ei: 'haie', eil: 'eille', ch: 'che', ph: 'fe', qu: 'que', gu: 'gue', ge: 'je', tion: 'scion'
+  };
+  const MEM_PAIRES = 6;
+  let memCartes = [], memOuvertes = [], memAttend = false, memEssais = 0, memMode = 'meme';
+
+  // 6 sons qui ne se ressemblent pas ; une image ne contient aucun des autres sons de la partie
+  function genMemory(mode) {
+    for (;;) {
+      const sons = choisirSons(MEM_PAIRES);
+      const paires = sons.map(cle => {
+        const mots = SONS[cle].mots.filter(m => m.image && sons.every(x => x === cle || !contientSon(m.mot, SONS[x].p)));
+        return { cle, mot: pick(mots.length || mode === 'image' ? mots : SONS[cle].mots) };
+      });
+      if (paires.some(p => !p.mot)) continue;
+      return melangerListe([].concat(...paires.map(p => [{ ...p, face: 'lettres' }, { ...p, face: mode === 'image' ? 'image' : 'lettres' }])));
+    }
+  }
+
+  function startMemory() {
+    clearTimeout(minuteur);
+    currentOp = 'mem';
+    document.getElementById('mem-essais').textContent = '';
+    document.getElementById('mem-choix').style.display  = '';
+    document.getElementById('mem-grille').style.display = 'none';
+    memAttend = false;
+    showScreen('memory-screen');
+  }
+
+  function jouerMemory(mode) {
+    memMode = mode; memCartes = genMemory(mode); memOuvertes = []; memEssais = 0; memAttend = true;
+    document.getElementById('mem-choix').style.display = 'none';
+    const zone = document.getElementById('mem-grille');
+    zone.style.display = '';
+    zone.innerHTML = '';
+    memCartes.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.className = 'mem-carte';
+      b.setAttribute('aria-label', 'Carte ' + (i + 1));
+      b.innerHTML = `<span class="mem-dos">🦄</span><span class="mem-face ${c.face}">${c.face === 'image' ? c.mot.image : c.cle}</span>`;
+      b.onclick = () => retournerCarte(i);
+      zone.appendChild(b);
+      c.el = b;
+    });
+    renderEssais();
+  }
+  function renderEssais() {
+    document.getElementById('mem-essais').textContent = 'Paires : ' + memCartes.filter(c => c.trouvee).length / 2 + ' / ' + MEM_PAIRES;
+  }
+
+  function direCarte(c) {
+    const son = DIRE_SON[c.cle];
+    speak(c.face === 'image' || !son ? c.mot.mot : son + '. Comme dans ' + c.mot.mot, 0.8);
+  }
+
+  function retournerCarte(i) {
+    const c = memCartes[i];
+    if (c.trouvee) { direCarte(c); return; }          // une paire trouvee peut se reecouter
+    if (!memAttend || memOuvertes.indexOf(c) !== -1) return;
+    memOuvertes.push(c);
+    c.el.classList.add('ouverte');
+    c.el.setAttribute('aria-label', c.face === 'image' ? c.mot.mot : c.cle);
+    direCarte(c);
+    if (memOuvertes.length < 2) return;
+    memAttend = false;
+    memEssais++;
+    const [a, b] = memOuvertes, paire = a.cle === b.cle;
+    if (paire) {
+      a.trouvee = b.trouvee = true;
+      setTimeout(() => [a, b].forEach(x => x.el.classList.add('trouvee')), 350);
+      confetti(15);
+      renderEssais();
+    }
+    minuteur = setTimeout(() => {
+      if (!paire) [a, b].forEach(x => {
+        x.el.classList.remove('ouverte');
+        x.el.setAttribute('aria-label', 'Carte ' + (memCartes.indexOf(x) + 1));
+      });
+      memOuvertes = [];
+      memAttend = true;
+      if (memCartes.every(x => x.trouvee)) finMemory();
+    }, paire ? (memCartes.every(x => x.trouvee) ? 2200 : 900) : 2200);   // le temps d'ecouter et de regarder
+  }
+
+  function finMemory() {
+    showScreen('result-screen');
+    document.getElementById('result-emoji').textContent = '🃏';
+    document.getElementById('result-title').textContent = 'Toutes les paires trouvées, bravo Caly !';
+    document.getElementById('star-row').textContent     = '';
+    document.getElementById('result-score').textContent = 'En ' + memEssais + ' essais';
+    recompenser();
+    confetti(80);
+    setTimeout(() => speak('Toutes les paires trouvées, bravo Caly !'), 600);
   }
 
   // ===== PARTAGE EN BRANCHES (divisions) =====
@@ -2048,6 +2183,7 @@
     else if (currentOp === 'lec') startLecture();
     else if (currentOp === 'ecl') startEclair();
     else if (currentOp === 'son') startSons();
+    else if (currentOp === 'mem') startMemory();
     else if (currentOp === 'devNl') startDevoirs();
     else if (currentOp === 'devFr') startDevoirsFr();
     else                          startGame(currentOp);
