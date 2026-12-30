@@ -741,6 +741,29 @@
     .partage.juste .parts rect { stroke: var(--green); }
     .partage.corrige .parts rect { stroke: var(--yellow); }
     .compact .problem-text:not(.histoire) { font-size: 2.2rem; }
+    /* Les sons */
+    .sons-lettres { color: var(--yellow); font-size: 5.5rem; font-weight: 900; line-height: 1.1; }
+    .sons-image { font-size: 4.6rem; line-height: 1.1; }
+    .sons-ecoute { width: 84px; height: 84px; border: none; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--pink)); font-size: 2.6rem; line-height: 1; cursor: pointer; }
+    .sons-ecoute:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+    .sons-mot { color: white; font-size: 2.4rem; font-weight: 900; }
+    .sons-mot b, #sons-info b { color: var(--yellow); font-weight: 900; }
+    .sons-mot .trou { display: inline-block; min-width: 1.7em; margin: 0 3px; border-bottom: 4px solid var(--yellow); text-align: center; line-height: 1.1; }
+    #sons-question { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 140px; }
+    #sons-info { min-height: 3.2em; color: white; font-size: 1.15rem; font-weight: 800; text-align: center; line-height: 1.4; }
+    #sons-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+    .sons-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 116px; padding: 8px 2px; background: rgba(255,255,255,0.12); border: 3px solid rgba(255,255,255,0.35); border-radius: 22px; color: white; font-family: 'Nunito', sans-serif; font-size: 2.1rem; font-weight: 900; cursor: pointer; }
+    .sons-btn.lettres { font-size: 1.8rem; }
+    #sons-parent .tables-nom { margin: 14px 0 6px; }
+    .son-chip { border: 2px solid transparent; font-family: 'Nunito', sans-serif; min-height: 40px; cursor: pointer; }
+    .son-chip[aria-pressed="true"] { border-color: var(--yellow); }
+    .sons-btn span { font-size: 3.1rem; line-height: 1; }
+    .sons-btn small { min-height: 1.3em; font-size: 0.95rem; }
+    .sons-btn small b { color: var(--yellow); }
+    .sons-btn:disabled { cursor: default; opacity: 0.6; }
+    .sons-btn.bon { border-color: var(--green); background: rgba(107,255,179,0.2); opacity: 1; }
+    .sons-btn.faux { border-color: var(--pink); opacity: 1; }
+    .sons-btn:focus-visible { outline: 3px solid white; outline-offset: 2px; }
     /* Mots eclair */
     .ecl-mot { min-height: 130px; display: flex; align-items: center; justify-content: center; text-align: center; color: white; font-weight: 900; font-size: clamp(2.8rem, 14vw, 4.5rem); }
     .ecl-mot.consigne { font-size: 1.3rem; font-weight: 700; line-height: 1.45; }
@@ -904,9 +927,10 @@
     <section class="theme lecture">
       <h2>Lecture</h2>
       <div class="jeux">
+        <button class="jeu" onclick="startSons()"><span class="jeu-signe">👂</span>Les sons</button>
         <button class="jeu" onclick="startLecture()"><span class="jeu-signe">📖</span>Lire des mots</button>
         <button class="jeu" onclick="startEclair()"><span class="jeu-signe">⚡</span>Mots éclair</button>
-        <button class="jeu large" onclick="startExercice()"><span class="jeu-signe">👏</span>Compter les syllabes</button>
+        <button class="jeu" onclick="startExercice()"><span class="jeu-signe">👏</span>Syllabes</button>
       </div>
     </section>
 
@@ -988,6 +1012,22 @@
       <button class="listen-btn" onclick="ecouterMot()">🔊 Écouter</button>
       <div id="lecture-tip" class="lecture-tip"></div>
       <button class="lu-btn" id="lu-btn" onclick="nextMot()">Lu ! →</button>
+    </div>
+  </div>
+
+  <!-- Ecran Les sons -->
+  <div id="sons-screen" class="screen">
+    <div class="score-bar">
+      <button class="back-btn" onclick="goHome()">← Retour</button>
+      <div id="sons-score" class="lec-progress"></div>
+    </div>
+    <div class="dots" id="sons-dots"></div>
+    <div class="lecture-card">
+      <div id="sons-question"></div>
+      <div id="sons-info" role="status"></div>
+      <div id="sons-choix"></div>
+      <button class="lu-btn" id="sons-lire" onclick="lireSons()">🔊 Écouter</button>
+      <button class="lu-btn" id="sons-suivant" onclick="suivantSon()">Suivant →</button>
     </div>
   </div>
 
@@ -1088,6 +1128,12 @@
       <div class="tables-nom">Divisions</div>
       <div id="tables-div" class="tables-chips"></div>
       <div id="tables-msg" class="tables-msg" role="status"></div>
+    </div>
+    <!-- Les sons -->
+    <div class="parent-card">
+      <div class="parent-section-title">👂 Les sons</div>
+      <div class="tables-aide">Touche les sons qu'elle oublie : ils passent en premier dans le jeu. Un son raté s'y met tout seul.</div>
+      <div id="sons-parent"></div>
     </div>
     <!-- Reglage Mots eclair -->
     <div class="parent-card">
@@ -1346,7 +1392,7 @@
 
   // ===== PROGRES (visibles dans l'Espace parent) =====
   const PROGRES_KEY = 'caly-progres';
-  const PROGRES_OPS = { add: '🌸 Addition', sub: '🔮 Soustraction', mul: '⭐ Multiplication', div: '🍕 Division', pb: '🧩 Problèmes', ecl: '⚡ Mots éclair', exo: '🎯 Syllabes' };
+  const PROGRES_OPS = { add: '🌸 Addition', sub: '🔮 Soustraction', mul: '⭐ Multiplication', div: '🍕 Division', pb: '🧩 Problèmes', ecl: '⚡ Mots éclair', son: '👂 Les sons', exo: '🎯 Syllabes' };
 
   function getProgres() {
     let p = {};
@@ -1403,6 +1449,8 @@
   function effacerProgres() {
     if (!confirm('Effacer tous les progrès de Caly sur ce téléphone ?')) return;
     localStorage.removeItem(PROGRES_KEY);
+    localStorage.removeItem(SONS_KEY);
+    renderSons();
     renderProgres();
   }
 
@@ -1638,6 +1686,237 @@
     if (apres < niveau) document.getElementById('result-score').textContent = 'Prochaine partie : un peu plus de temps pour regarder 💜';
   }
 
+  // ===== LES SONS =====
+  // Pour chaque son : p = ce qu'on entend, non = lettres qu'on confond avec, mots = [lettres du son] entre crochets
+  // Un mot difficile a dessiner a * a la place de l'image : Caly l'entend seulement (jeu des lettres)
+  const SONS = {
+    ou:  { p: 'ou', non: 'on oi eu',   mots: 'm[ou]ton 🐑, hib[ou] 🦉, l[ou]p 🐺, p[ou]le 🐔, [ou]rs 🐻' },
+    on:  { p: 'on', non: 'ou an oi',   mots: 'ball[on] 🎈, coch[on] 🐷, papill[on] 🦋, li[on] 🦁, citr[on] 🍋' },
+    an:  { p: 'an', non: 'on in ai',   mots: 'éléph[an]t 🐘, or[an]ge 🍊, p[an]da 🐼, [an]ge 👼' },
+    en:  { p: 'an', non: 'on in eu',   mots: 'd[en]t 🦷, serp[en]t 🐍, arg[en]t 💰, [en]veloppe ✉️' },
+    in:  { p: 'in', non: 'an on oi',   mots: 'lap[in] 🐰, sap[in] 🎄, rais[in] 🍇' },
+    ain: { p: 'in', non: 'ai an oi',   mots: 'p[ain] 🍞, m[ain] ✋, tr[ain] 🚂, b[ain] 🛁' },
+    oi:  { p: 'oi', non: 'ou on oin',   mots: 'p[oi]sson 🐟, v[oi]ture 🚗, ét[oi]le ⭐, p[oi]re 🍐, r[oi] 🤴' },
+    ch:  { p: 'ch', non: 'ph gn qu',   mots: '[ch]at 🐱, [ch]eval 🐴, va[ch]e 🐮, [ch]ien 🐶, [ch]ocolat 🍫' },
+    eau: { p: 'o',  non: 'ou eu oi',   mots: 'bat[eau] 🚢, gât[eau] 🎂, chap[eau] 🎩, cad[eau] 🎁, chât[eau] 🏰' },
+    au:  { p: 'o',  non: 'ou an ai',   mots: '[au]bergine 🍆, d[au]phin 🐬, t[au]reau 🐂' },
+    ai:  { p: 'è',  non: 'ain oi au',  mots: 'm[ai]son 🏠, bal[ai] 🧹, l[ai]t 🥛, fr[ai]se 🍓' },
+    ei:  { p: 'è',  non: 'eu ain oi',  mots: 'r[ei]ne 👸, bal[ei]ne 🐳, n[ei]ge ❄️' },
+    eu:  { p: 'eu', non: 'ou eau on',  mots: 'f[eu] 🔥, d[eu]x 2️⃣, fl[eu]r 🌸' },
+    gn:  { p: 'gn', non: 'ch ill ph',  mots: 'monta[gn]e ⛰️, champi[gn]on 🍄, arai[gn]ée 🕷️' },
+    ill: { p: 'y',  non: 'gn ch ph',   mots: 'f[ill]e 👧, chen[ill]e 🐛, coqu[ill]age 🐚, gor[ill]e 🦍' },
+    ph:  { p: 'f',  non: 'ch qu gn',   mots: '[ph]oto 📷, élé[ph]ant 🐘, dau[ph]in 🐬' },
+    ien: { p: 'ien', non: 'on an oi',  mots: 'ch[ien] 🐶, magic[ien] 🧙' },
+    er:  { p: 'é',  non: 'eu ou on',   mots: 'pani[er] 🧺, pompi[er] 👨‍🚒, papi[er] 📄, cahi[er] 📓' },
+    qu:  { p: 'k',  non: 'ch gn ph',   mots: '[qu]atre 4️⃣, mas[qu]e 🎭, cas[qu]e ⛑️, re[qu]in 🦈' },
+    gu:  { p: 'g',  non: 'ge ch qu',   mots: '[gu]itare 🎸, ba[gu]e 💍, lan[gu]e 👅' },
+    ge:  { p: 'j',  non: 'gu ch gn',   mots: 'sin[ge] 🐒, nua[ge] ☁️, froma[ge] 🧀' },
+    om:  { p: 'on', non: 'am ou im',   mots: 'p[om]pier 👨‍🚒, tr[om]pette 🎺, t[om]ber *' },
+    am:  { p: 'an', non: 'om im ai',   mots: 't[am]bour 🥁, j[am]be 🦵, [am]poule 💡, ch[am]pignon 🍄' },
+    em:  { p: 'an', non: 'om im eu',   mots: 't[em]pête 🌪️, déc[em]bre *, ens[em]ble *' },
+    im:  { p: 'in', non: 'am om em',   mots: 'gr[im]per 🧗, [im]primante 🖨️, t[im]bre *, s[im]ple *' },
+    ein: { p: 'in', non: 'ei en oi',   mots: 'p[ein]ture 🎨, c[ein]ture *, pl[ein] *' },
+    un:  { p: 'un', non: 'ou on en',   mots: '[un] 1️⃣, l[un]di *, br[un] *' },
+    oin: { p: 'oin', non: 'oi on ou',  mots: 'p[oin]g ✊, l[oin] *, m[oin]s *, c[oin] *' },
+    'œu': { p: 'eu', non: 'ou oi on',  mots: '[œu]f 🥚, c[œu]r ❤️, n[œu]d 🎀' },
+    ail: { p: 'ay', non: 'ai eil ouill', mots: '[ail] 🧄, méd[ail]le 🏅, trav[ail] *, p[ail]le *' },
+    eil: { p: 'èy', non: 'ail ei euil', mots: 'sol[eil] ☀️, rév[eil] ⏰, or[eil]le 👂, ab[eil]le 🐝, bout[eil]le 🍾' },
+    euil: { p: 'euy', non: 'eil eu ouill', mots: 'écur[euil] 🐿️, f[euil]le 🍂, faut[euil] *' },
+    ouill: { p: 'ouy', non: 'ou ail euil', mots: 'gren[ouill]e 🐸, citr[ouill]e 🎃, n[ouill]es 🍜' },
+    elle: { p: 'èl', non: 'ette erre esse', mots: 'poub[elle] 🗑️, coccin[elle] 🐞, b[elle] *, éch[elle] *, fic[elle] *' },
+    ette: { p: 'èt', non: 'elle esse otte', mots: 'trottin[ette] 🛴, lun[ette]s 👓, bagu[ette] 🥖, tromp[ette] 🎺, squel[ette] *' },
+    enne: { p: 'èn', non: 'onne elle ette', mots: 'ant[enne] 📡, r[enne] 🦌, anci[enne] *' },
+    esse: { p: 'ès', non: 'asse ette elle', mots: 'maîtr[esse] 👩‍🏫, vit[esse] *, princ[esse] *, car[esse] *' },
+    erre: { p: 'èr', non: 'elle ette enne', mots: 't[erre] 🌍, tonn[erre] *, v[erre] *, pi[erre] *' },
+    omme: { p: 'om', non: 'onne otte ette', mots: 'p[omme] 🍎, h[omme] 👨, bonh[omme] ⛄' },
+    onne: { p: 'onn', non: 'omme enne otte', mots: 'cour[onne] 👑, champi[onne] *, pers[onne] *, b[onne] *' },
+    otte: { p: 'ot', non: 'ette omme onne', mots: 'car[otte] 🥕, b[otte] 👢, cul[otte] 🩲' },
+    asse: { p: 'as', non: 'esse otte elle', mots: 't[asse] ☕, cl[asse] *, ch[asse] *' },
+    tion: { p: 'sion', non: 'oin ien ou', mots: 'addi[tion] ➕, multiplica[tion] ✖️, atten[tion] *, nata[tion] *, récréa[tion] *' }
+  };
+  // Tous les sons entendus dans chaque mot : une mauvaise image ne doit jamais contenir le son cherche
+  const ENTENDS = {
+    mouton: 'ou on', hibou: 'ou', loup: 'ou', poule: 'ou', ours: 'ou', ballon: 'on', cochon: 'o ch on k', papillon: 'y on', lion: 'y on', citron: 'on',
+    'éléphant': 'é f an', orange: 'o an j', panda: 'an', ange: 'an j', dent: 'an', serpent: 'è èr an', argent: 'an j', enveloppe: 'an o eu',
+    lapin: 'in', sapin: 'in', raisin: 'è in', pain: 'in', main: 'in', train: 'in', bain: 'in',
+    poisson: 'oi on', voiture: 'oi', 'étoile': 'é oi', poire: 'oi', roi: 'oi', chat: 'ch', cheval: 'ch eu', vache: 'ch', chien: 'ch y in ien', chocolat: 'ch o k',
+    bateau: 'o', 'gâteau': 'o g', chapeau: 'ch o', cadeau: 'o k', 'château': 'ch o', aubergine: 'o è èr j', dauphin: 'o f in', taureau: 'o',
+    maison: 'è on', balai: 'è', lait: 'è', fraise: 'f è', reine: 'è èn', baleine: 'è èn', neige: 'è j', feu: 'f eu', deux: 'eu', fleur: 'f eu',
+    montagne: 'on gn', champignon: 'ch an gn on', 'araignée': 'è é gn', fille: 'f y', chenille: 'ch eu y', coquillage: 'k o y j', gorille: 'o y g',
+    photo: 'f o', magicien: 'y in ien j', panier: 'y é', pompier: 'on y é', papier: 'y é', cahier: 'k y é', quatre: 'k', masque: 'k as', casque: 'k as', requin: 'k eu in',
+    guitare: 'g', bague: 'g', langue: 'an g', singe: 'in j', nuage: 'j', fromage: 'f o j',
+    trompette: 'on è èt', tomber: 'on é', tambour: 'an ou', jambe: 'j an', ampoule: 'an ou', 'tempête': 'an è èt', 'décembre': 'é an', ensemble: 'an', grimper: 'g in é', imprimante: 'in an', timbre: 'in', simple: 'in',
+    peinture: 'in', ceinture: 'in', plein: 'in', brun: 'un', lundi: 'un', un: 'un', poing: 'oin in oi', loin: 'oin in oi', moins: 'oin in oi', coin: 'k oin in oi', 'œuf': 'eu f', 'cœur': 'k eu', 'nœud': 'eu',
+    ail: 'ay y', travail: 'ay y', 'médaille': 'é ay y', paille: 'ay y', soleil: 'o è èy y', 'réveil': 'é è èy y', oreille: 'o è èy y', abeille: 'è èy y', bouteille: 'ou è èy y',
+    'écureuil': 'é k eu euy y', fauteuil: 'f o eu euy y', feuille: 'f eu euy y', grenouille: 'g eu ou ouy y', citrouille: 'ou ouy y', nouilles: 'ou ouy y',
+    poubelle: 'ou è èl', coccinelle: 'k o è èl', belle: 'è èl', 'échelle': 'é ch è èl', ficelle: 'f è èl', trottinette: 'o è èt', lunettes: 'è èt', baguette: 'g è èt', squelette: 'k eu è èt',
+    antenne: 'an è èn', renne: 'è èn', ancienne: 'an y è èn', 'maîtresse': 'è ès', vitesse: 'è ès', princesse: 'in è ès', caresse: 'k è ès', terre: 'è èr', tonnerre: 'o onn è èr', verre: 'è èr', pierre: 'y è èr',
+    pomme: 'o om', homme: 'o om', bonhomme: 'o onn om', couronne: 'ou k o onn', bonne: 'o onn', personne: 'è èr o onn', championne: 'ch an y o onn',
+    carotte: 'k o ot', botte: 'o ot', culotte: 'k o ot', tasse: 'as', classe: 'k as', chasse: 'ch as',
+    addition: 'sion on y', attention: 'an sion on y', natation: 'sion on y', multiplication: 'k sion on y', 'récréation': 'é k sion on y'
+  };
+  const PROCHES = { 'é': ['é', 'è'], 'è': ['é', 'è'], 'in': ['in', 'ien', 'un'], 'ien': ['ien', 'in'], 'un': ['un', 'in'] };
+  Object.keys(SONS).forEach(cle => {
+    SONS[cle].non  = SONS[cle].non.split(' ');
+    SONS[cle].mots = SONS[cle].mots.split(', ').map(x => {
+      const [ecrit, image] = x.split(' '), [avant, , apres] = ecrit.split(/[\[\]]/);
+      return { avant, son: cle, apres, image: image === '*' ? '' : image, mot: avant + cle + apres };
+    });
+  });
+  const MOTS_SONS = [];
+  Object.keys(SONS).forEach(cle => SONS[cle].mots.forEach(m => { if (!MOTS_SONS.some(x => x.mot === m.mot)) MOTS_SONS.push(m); }));
+  function contientSon(mot, p) {
+    return ENTENDS[mot].split(' ').some(s => (PROCHES[p] || [p]).indexOf(s) !== -1);
+  }
+
+  // Suivi : niveau 0 (a revoir) a 3 (bien connu). Un son rate revient des la partie suivante.
+  const SONS_KEY = 'caly-sons';
+  function getSons() {
+    try { const s = JSON.parse(localStorage.getItem(SONS_KEY) || '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; }
+    catch (e) { return {}; }
+  }
+  function noterSon(cle, juste) {
+    const s = getSons(), n = typeof s[cle] === 'number' ? s[cle] : 1;
+    s[cle] = juste ? Math.min(3, n + 0.5) : 0;
+    localStorage.setItem(SONS_KEY, JSON.stringify(s));
+  }
+  // Au plus 3 sons a revoir par partie, pour qu'elle reussisse aussi ; jamais deux fois la meme prononciation
+  function choisirSons() {
+    const s = getSons(), pris = [];
+    const ordre = Object.keys(SONS).map(cle => ({ cle, rang: (cle in s ? s[cle] : 1) + Math.random() * 2 })).sort((a, b) => a.rang - b.rang).map(x => x.cle);
+    const prendre = (liste, max) => liste.forEach(c => {
+      if (pris.length < max && !pris.some(x => SONS[x].p === SONS[c].p)) pris.push(c);
+    });
+    prendre(ordre.filter(c => s[c] < 1), 3);
+    prendre(ordre.filter(c => !(s[c] < 1)), TOTAL / 2);
+    prendre(ordre, TOTAL / 2);
+    return pris;
+  }
+
+  // 5 sons par partie : d'abord "ou" -> l'image, puis le mot -> "ou", avec un autre mot
+  function genSons() {
+    const images = [], lettres = [];
+    choisirSons().forEach(cle => {
+      const s = SONS[cle], vu = pick(s.mots.filter(m => m.image)), autre = pick(s.mots.filter(m => m !== vu));
+      const autres = melangerListe(MOTS_SONS.filter(m => m.image && !contientSon(m.mot, s.p))).slice(0, 2);
+      images.push({ type: 'image', cle, bon: vu, choix: melangerListe([vu, ...autres]) });
+      lettres.push({ type: 'lettres', cle, bon: autre, choix: melangerListe([cle, ...melangerListe(s.non.slice()).slice(0, 2)]) });
+    });
+    return melangerListe(images).concat(melangerListe(lettres));
+  }
+
+  let sonsQ = [], sonsIdx = 0, sonsAttend = false;
+  function startSons() {
+    clearTimeout(minuteur);
+    currentOp   = 'son';
+    sonsQ       = genSons();
+    sonsQ.forEach((q, i) => { q.idx = i; });
+    sonsIdx     = 0;
+    score       = 0;
+    nbQuestions = sonsQ.length;
+    answered    = Array(nbQuestions).fill(null);
+    showScreen('sons-screen');
+    montrerSon();
+  }
+
+  function renderSonsDots() {
+    const actif = sonsQ[sonsIdx] ? sonsQ[sonsIdx].idx : -1;
+    document.getElementById('sons-dots').innerHTML = answered.map((r, i) =>
+      `<div class="dot${r === 'correct' ? ' done' : i === actif ? ' current' : r === 'wrong' ? ' wrong-d' : ''}">${r === 'correct' ? '✓' : ''}</div>`).join('');
+    document.getElementById('sons-score').textContent = 'Score : ' + score;
+  }
+
+  function motColore(m, cache) {
+    return `${m.avant}<b${cache ? ' class="trou"' : ''}>${cache ? '?' : m.son}</b>${m.apres}`;
+  }
+
+  function lireSons() {
+    const q = sonsQ[sonsIdx];
+    if (!q) return;
+    speak(q.type === 'image' ? q.choix.map(m => m.mot).join('. ') : q.bon.mot, 0.7);
+  }
+
+  function montrerSon() {
+    clearTimeout(minuteur);
+    const q = sonsQ[sonsIdx], image = q.type === 'image';
+    sonsAttend = true;
+    renderSonsDots();
+    document.getElementById('sons-question').innerHTML = image
+      ? `<div class="sons-lettres">${q.cle}</div>`
+      : `${q.bon.image ? `<div class="sons-image">${q.bon.image}</div>` : '<button class="sons-ecoute" onclick="lireSons()" aria-label="Réécouter le mot">🔊</button>'}<div class="sons-mot">${motColore(q.bon, true)}</div>`;
+    document.getElementById('sons-info').textContent = (q.revision ? 'On réessaie ! 💪 ' : '') +
+      (image ? 'Dis ce son. Dans quel mot l\'entends-tu ?' : (q.bon.image ? '' : 'Écoute bien ! ') + 'Quelles lettres manquent ?');
+    const zone = document.getElementById('sons-choix');
+    zone.innerHTML = '';
+    q.choix.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'sons-btn ' + q.type;
+      b.innerHTML = image ? `<span>${c.image}</span><small></small>` : c;
+      if (image) b.setAttribute('aria-label', c.mot);
+      b.onclick = () => repondreSon(b, c);
+      zone.appendChild(b);
+    });
+    document.getElementById('sons-lire').style.display    = image || q.bon.image ? '' : 'none';
+    document.getElementById('sons-suivant').style.display = 'none';
+    lireSons();
+  }
+
+  function repondreSon(bouton, choix) {
+    if (!sonsAttend) return;
+    sonsAttend = false;
+    const q = sonsQ[sonsIdx], image = q.type === 'image', bon = image ? q.bon : q.cle, juste = choix === bon;
+    if (!q.revision) {
+      noterSon(q.cle, juste);
+      if (juste) score++;
+      else sonsQ.push(Object.assign({}, q, { revision: true, choix: melangerListe(q.choix.slice()) }));
+    }
+    answered[q.idx] = juste ? 'correct' : 'wrong';
+    // On montre les mots ecrits, avec les lettres du son en couleur
+    document.querySelectorAll('#sons-choix .sons-btn').forEach((b, i) => {
+      b.disabled = true;
+      if (q.choix[i] === bon) b.classList.add('bon');
+      if (image) b.querySelector('small').innerHTML = q.choix[i] === bon ? motColore(q.bon) : q.choix[i].mot;
+    });
+    if (!image) document.querySelector('#sons-question .sons-mot').innerHTML = motColore(q.bon);
+    document.getElementById('sons-info').innerHTML =
+      (juste ? pick(['Bravo !', 'Super !', 'Excellent !', 'Parfait !', 'Génial !']) + ' 🌟' : 'Presque... 💜') +
+      ` <b>${q.cle}</b> comme dans ${motColore(q.bon)}`;
+    document.getElementById('sons-lire').style.display = 'none';
+    speak((juste ? 'Bravo. ' : 'Presque. ') + 'Comme dans ' + q.bon.mot);
+    if (juste) {
+      confetti(20);
+      minuteur = setTimeout(suivantSon, 2400);
+    } else {
+      bouton.classList.add('faux');
+      document.getElementById('sons-suivant').style.display = '';
+    }
+    renderSonsDots();
+  }
+
+  function suivantSon() {
+    clearTimeout(minuteur);
+    sonsIdx++;
+    if (sonsIdx < sonsQ.length) montrerSon(); else showResult();
+  }
+
+  // Espace parent : ou en est chaque son. Toucher un son le met (ou l'enleve) dans "A revoir".
+  function basculerSon(cle) {
+    const s = getSons();
+    s[cle] = s[cle] < 1 ? 1 : 0;
+    localStorage.setItem(SONS_KEY, JSON.stringify(s));
+    renderSons();
+  }
+  function renderSons() {
+    const s = getSons(), cles = Object.keys(SONS);
+    const groupe = (titre, liste) => liste.length ? `<div class="tables-nom">${titre}</div><div class="revoir">` +
+      liste.map(c => `<button class="revoir-calcul son-chip" aria-pressed="${s[c] < 1}" onclick="basculerSon('${c}')">${c} <small>${SONS[c].mots[0].mot}</small></button>`).join('') + '</div>' : '';
+    document.getElementById('sons-parent').innerHTML =
+      groupe('💜 À revoir', cles.filter(c => s[c] < 1)) +
+      groupe('🌱 En cours', cles.filter(c => s[c] >= 1 && s[c] < 2.5)) +
+      groupe('🌟 Bien connus', cles.filter(c => s[c] >= 2.5)) +
+      groupe('Pas encore vus', cles.filter(c => !(c in s)));
+  }
+
   // ===== PARTAGE EN BRANCHES (divisions) =====
   // Le nombre dans un carre, une branche par part. "valeur" s'ecrit au bout de chaque branche.
   function dessinerPartage(valeur, etat) {
@@ -1768,6 +2047,7 @@
     if      (currentOp === 'exo') startExercice();
     else if (currentOp === 'lec') startLecture();
     else if (currentOp === 'ecl') startEclair();
+    else if (currentOp === 'son') startSons();
     else if (currentOp === 'devNl') startDevoirs();
     else if (currentOp === 'devFr') startDevoirsFr();
     else                          startGame(currentOp);
@@ -2163,6 +2443,7 @@
   function renderParentPanel() {
     document.getElementById('tables-msg').textContent = '';
     renderTables();
+    renderSons();
     renderEclairReglage();
     renderProgres();
     renderWordList('word-list',    getDevoirs(),   'supprimerDevoir');
