@@ -775,6 +775,14 @@
     .mem-mode i { display: flex; align-items: center; justify-content: center; width: 46px; height: 56px; background: white; border-radius: 10px; font-style: normal; font-size: 1.3rem; }
     #mem-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 460px; }
     .mem-carte { position: relative; height: clamp(110px, 18vh, 150px); padding: 0; background: none; border: none; cursor: pointer; perspective: 600px; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; }
+    #mem-tailles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mem-taille { min-height: 48px; padding: 6px 2px; background: #2b1249; color: white; border: 2px solid rgba(255,255,255,0.35); border-radius: 16px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 900; cursor: pointer; }
+    .mem-taille[aria-pressed="true"] { background: var(--yellow); border-color: var(--yellow); color: #3b1a5a; }
+    .mem-taille:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+    #mem-grille.serre { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .serre .mem-carte { height: clamp(92px, 14.5vh, 140px); }
+    .serre .mem-face { font-size: 1.35rem; }
+    .serre .mem-face.image { font-size: 2.7rem; }
     .mem-dos, .mem-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 18px; backface-visibility: hidden; transition: transform 0.35s; }
     .mem-dos { overflow: hidden; background: linear-gradient(170deg, #2f1272, #7a3cc4 70%, #b45fd6); border: 3px solid #ffe066; box-shadow: inset 0 0 0 3px rgba(255,255,255,0.25); }
     .mem-decor { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1065,6 +1073,7 @@
     </div>
     <div id="mem-choix">
       <p>Retourne deux cartes et retrouve les paires !</p>
+      <div id="mem-tailles"></div>
       <button class="mem-mode" onclick="jouerMemory('meme')">Les 2 mêmes sons <span><i>ou</i><i>ou</i></span></button>
       <button class="mem-mode" onclick="jouerMemory('image')">Le son et son image <span><i>ou</i><i>🐑</i></span></button>
     </div>
@@ -1966,13 +1975,22 @@
     elle: 'elle', ette: 'ette', enne: 'haine', esse: 'esse', erre: 'erre', omme: 'omme', onne: 'onne', otte: 'hotte', asse: 'asse',
     oi: 'ouah', oin: 'ouin', ai: 'haie', ei: 'haie', eil: 'eille', ch: 'cheu', ph: 'feu', qu: 'que', gu: 'gue', ge: 'je', tion: 'scion', gn: 'gneu', ill: 'hille', ien: 'hien'
   };
-  const MEM_PAIRES = 6;
+  const MEMORY_KEY = 'caly-memory', MEM_TAILLES = [6, 8, 10];   // nombre de paires
+  function memPaires() {
+    const n = Number(localStorage.getItem(MEMORY_KEY));
+    return MEM_TAILLES.indexOf(n) !== -1 ? n : 8;
+  }
+  function choisirTaille(n) { localStorage.setItem(MEMORY_KEY, n); renderTailles(); }
+  function renderTailles() {
+    document.getElementById('mem-tailles').innerHTML = MEM_TAILLES.map(n =>
+      `<button class="mem-taille" aria-pressed="${n === memPaires()}" onclick="choisirTaille(${n})">${n * 2} cartes</button>`).join('');
+  }
   let memCartes = [], memOuvertes = [], memAttend = false, memEssais = 0, memMode = 'meme';
 
-  // 6 sons qui ne se ressemblent pas ; une image ne contient aucun des autres sons de la partie
+  // Des sons qui ne se ressemblent pas ; une image ne contient aucun des autres sons de la partie
   function genMemory(mode) {
     for (;;) {
-      const sons = choisirSons(MEM_PAIRES);
+      const sons = choisirSons(memPaires());
       const paires = sons.map(cle => {
         const mots = SONS[cle].mots.filter(m => m.image && sons.every(x => x === cle || !contientSon(m.mot, SONS[x].p)));
         return { cle, mot: pick(mots.length || mode === 'image' ? mots : SONS[cle].mots) };
@@ -1986,6 +2004,7 @@
     clearTimeout(minuteur);
     currentOp = 'mem';
     document.getElementById('mem-essais').textContent = '';
+    renderTailles();
     document.getElementById('mem-choix').style.display  = '';
     document.getElementById('mem-grille').style.display = 'none';
     memAttend = false;
@@ -2007,6 +2026,7 @@
     memMode = mode; memCartes = genMemory(mode); memOuvertes = []; memEssais = 0; memAttend = true;
     document.getElementById('mem-choix').style.display = 'none';
     const zone = document.getElementById('mem-grille');
+    zone.className = memCartes.length > 12 ? 'serre' : '';   // 4 colonnes
     zone.style.display = '';
     zone.innerHTML = '';
     const dos = dosCarte();   // le meme pour toutes les cartes, sinon il donnerait un indice
@@ -2022,7 +2042,7 @@
     renderEssais();
   }
   function renderEssais() {
-    document.getElementById('mem-essais').textContent = 'Paires : ' + memCartes.filter(c => c.trouvee).length / 2 + ' / ' + MEM_PAIRES;
+    document.getElementById('mem-essais').textContent = 'Paires : ' + memCartes.filter(c => c.trouvee).length / 2 + ' / ' + memCartes.length / 2;
   }
 
   function direCarte(c) {
