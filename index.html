@@ -221,6 +221,9 @@
     .cadeau { display: flex; align-items: center; gap: 12px; padding: 10px 22px 10px 14px; background: #ffe066; color: #3b1a5a; border: none; border-radius: 22px; font-family: 'Nunito', sans-serif; font-size: 1.15rem; font-weight: 900; cursor: pointer; animation: gigoter 1.6s 1s ease-in-out infinite; }
     .cadeau span { font-size: 2.2rem; line-height: 1; }
     @keyframes gigoter { 0%, 60%, 100% { transform: none; } 70%, 90% { transform: rotate(-3deg) scale(1.04); } 80% { transform: rotate(3deg) scale(1.04); } }
+    .jauge { display: flex; gap: 4px; font-size: 2.3rem; line-height: 1; }
+    .jauge .vide-etoile { filter: grayscale(1) brightness(0.7); opacity: 0.45; }
+    .jauge span:first-child { animation: coller 0.5s 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
     #recompense { position: relative; min-height: 72px; }
     #recompense .colle { min-width: 84px; min-height: 72px; font-size: 3.2rem; animation: coller 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; }
     #recompense .brillant { font-size: 2.7rem; }
@@ -263,7 +266,7 @@
       .nuage, .filante { display: none; }
       .licorne svg, .licorne svg * { animation: none !important; }
       .etincelle { display: none; }
-      #recompense .colle, #grand-dessin .colle, .brillant::before, .cadeau, .result-emoji { animation: none; }
+      #recompense .colle, #grand-dessin .colle, .brillant::before, .cadeau, .jauge span, .result-emoji { animation: none; }
     }
 
 
@@ -2352,12 +2355,52 @@
     aventure: { nom: 'La licorne aventurière', c: ['#7a4326', '#c2773c', '#f0b878'],
       dos: '<path fill="#d92f3f" d="M104 98C70 74 50 92 14 72c8 26 40 34 88 40z"/>',
       corps: '<path fill="none" stroke="#f04a55" stroke-width="13" stroke-linecap="round" d="M98 100q16 14 36 6"/>',
-      tete: '<path fill="none" stroke="#6b4226" stroke-width="7" stroke-linecap="round" d="M114 54q18-22 52-10"/><g fill="#8fe0ff" stroke="#d99a2b" stroke-width="4"><circle cx="138" cy="42" r="10"/><circle cx="160" cy="42" r="9"/></g><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="m133 41 4-4m19 4 4-4"/>' }
+      tete: '<path fill="none" stroke="#6b4226" stroke-width="7" stroke-linecap="round" d="M114 54q18-22 52-10"/><g fill="#8fe0ff" stroke="#d99a2b" stroke-width="4"><circle cx="138" cy="42" r="10"/><circle cx="160" cy="42" r="9"/></g><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="m133 41 4-4m19 4 4-4"/>' },
+    pirate: { nom: 'La licorne pirate', c: ['#2b2140', '#d92f3f', '#ff7a59'],
+      corps: '<g fill="none" stroke="#d92f3f" stroke-width="6" stroke-linecap="round"><path d="M62 105q30 7 56-3M58 119q34 8 60-3M61 133q30 7 54-3"/></g>',
+      tete: '<path fill="none" stroke="#2b2140" stroke-width="3" d="M118 46l52 36"/><ellipse cx="148" cy="66" rx="12" ry="13" fill="#2b2140"/><path fill="#2b2140" stroke="#ffd23f" stroke-width="3" stroke-linejoin="round" d="M90 44q6-34 36-36 26 2 30 30-14-9-32-5-20 3-34 11z"/><circle cx="124" cy="21" r="6" fill="#fff"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="m114 31 20-4m-19-4 18 9"/>' },
+    neige: { nom: 'La licorne des neiges', c: ['#5fb4f0', '#a8dcff', '#e3f5ff'], robe: '#f4fbff', loin: '#c3dcef',
+      corps: '<g stroke="#5fb4f0" stroke-width="2.600" stroke-linecap="round"><path d="M74 110v18M66 114.500l16 9M66 123.500l16-9M100 122v18M92 126.500l16 9M92 135.500l16-9"/><path d="M96 108v8M92 112h8"/></g>',
+      tete: '<path fill="#c9efff" stroke="#5fb4f0" stroke-width="2" stroke-linejoin="round" d="m110 48-6-22 11 9 3-21 9 15 9-17 3 19-4 6z"/><circle cx="122" cy="35" r="3" fill="#fff"/>' },
+    dragon: { nom: 'La licorne dragon', c: ['#ff6a3c', '#ffa53c', '#ffe066'], robe: '#96e6a0', loin: '#5fba70',
+      dos: '<path fill="#3fa35a" stroke="#2c7d43" stroke-width="2" stroke-linejoin="round" d="M92 108C88 62 62 30 18 22c9 12 9 22 5 31 11-1 16 6 15 15 11-3 18 4 19 13 10-3 17 8 16 21z"/>',
+      corps: '<g fill="none" stroke="#3fa35a" stroke-width="2.600" stroke-linecap="round"><path d="M64 114q5 7 10 0q5 7 10 0q5 7 10 0M60 126q5 7 10 0q5 7 10 0q5 7 10 0q5 7 10 0M70 138q5 7 10 0q5 7 10 0"/></g>',
+      tete: '<path fill="#ff6a3c" stroke="#d94a20" stroke-width="1.500" stroke-linejoin="round" d="m108 58-15-9 17-4-9-15 18 5-2-18 15 16z"/>' },
+    heroine: { nom: 'La licorne super-héroïne', c: ['#2f6bff', '#ff3b5c', '#ffd23f'],
+      dos: '<path fill="#e8233f" d="M108 98C80 66 46 84 6 58c4 26 0 46-4 62 40 8 74 4 108-10z"/>',
+      corps: '<circle cx="82" cy="121" r="15" fill="#ffd23f" stroke="#e8233f" stroke-width="3"/><path fill="#2f6bff" d="m84 109-10 14h7l-3 11 13-15h-8z"/>',
+      tete: '<path fill="#2f6bff" fill-rule="evenodd" d="M116 58q16-12 32-10 14-1 24 8-2 24-22 26-22-2-34-24zM148 54a9 12 0 1 0 .1 0z"/>' },
+    ananas: { nom: 'La licorne ananas', c: ['#2f8f4e', '#5cb85c', '#a4dd5f'], robe: '#ffdc5c', loin: '#dcae33',
+      corps: '<g fill="none" stroke="#d9921e" stroke-width="2.600" stroke-linecap="round"><path d="M62 106l34 40M78 100l36 42M96 100l22 26M60 124l20 22M66 144l38-42M60 130l26-30M86 146l32-36M106 144l12-14"/></g>',
+      tete: '<g fill="#5cb85c" stroke="#2f8f4e" stroke-width="1.500" stroke-linejoin="round"><path d="M116 46Q92 44 88 26q20 2 30 16z"/><path d="M118 44Q100 28 106 8q16 12 18 32z"/><path d="M122 42Q116 18 128 2q10 18 4 38z"/></g>' },
+    ecole: { nom: 'La licorne maîtresse', c: ['#6b3f22', '#a0623a', '#d9a066'],
+      corps: '<path fill="#e8434f" d="M64 108h22v26H64z"/><path fill="#ff6b74" d="M86 108h22v26H86z"/><path fill="#fff" d="M68 113h14v5H68zM90 113h14v5H90z"/><path stroke="#a82833" stroke-width="2.500" d="M86 107v28"/>',
+      tete: '<g fill="#fff" fill-opacity=".25" stroke="#e8434f" stroke-width="4"><circle cx="146" cy="66" r="14"/><circle cx="173" cy="63" r="10"/></g><path stroke="#e8434f" stroke-width="4" stroke-linecap="round" d="M132 62l-18-6"/><path fill="#33285a" d="M108 30q14 8 30 2l2 14q-18 6-34-2z"/><path fill="#46397a" d="m90 24 32-16 34 14-32 16z"/><path fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" d="M122 23 98 30v14"/><circle cx="98" cy="46" r="4" fill="#ffd23f"/>' },
+    princesse: { nom: 'La licorne princesse', c: ['#ffd76a', '#ffb3d9', '#ff7fbf'],
+      corps: '<path fill="#ff9fd0" d="M44 134q2-26 42-28t48 14q8 12 0 20-8-8-13 2-7-9-13 1-7-9-13 1-7-9-13 1-7-9-13 0-6-9-12-2-8-2-13-9z"/><path fill="#ffd0e8" d="M52 124q6-18 36-18t42 12q4 7 0 10-7-7-12 1-7-8-12 1-7-8-12 1-7-8-12 1-7-8-12 0-6-7-10-1-6-2-8-7z"/>',
+      tete: '<path fill="#ffd23f" stroke="#e39f00" stroke-width="2" stroke-linejoin="round" d="m108 50-8-28 14 10 5-24 10 18 13-15 0 26-4 6z"/><g fill="#ff4f9a"><circle cx="119" cy="9" r="4"/><circle cx="121" cy="38" r="4"/></g><circle cx="100" cy="22" r="3.500" fill="#5cc8ff"/><circle cx="142" cy="12" r="3.500" fill="#5cc8ff"/>' },
+    abeille: { nom: 'La licorne abeille', c: ['#3a2a1a', '#ffb700', '#ffe066'], robe: '#ffe27a', loin: '#dfb840',
+      dos: '<g fill="#e4f6ff" stroke="#9fd0ea" stroke-width="2"><ellipse cx="52" cy="66" rx="17" ry="34" transform="rotate(-38 52 66)"/><ellipse cx="78" cy="58" rx="15" ry="34" transform="rotate(-10 78 58)"/></g>',
+      corps: '<g fill="none" stroke="#3a2a1a" stroke-width="9" stroke-linecap="round"><path d="M70 101q-7 18 0 37M90 97q-7 22 0 45M109 106q-6 17 0 32"/></g>',
+      tete: '<g fill="none" stroke="#3a2a1a" stroke-width="3.500" stroke-linecap="round"><path d="M122 38Q116 18 102 12M130 34Q130 14 122 4"/></g><circle cx="101" cy="11" r="6" fill="#ffb700"/><circle cx="121" cy="4" r="6" fill="#ffb700"/>' },
+    cuisine: { nom: 'La licorne cuisinière', c: ['#c0392b', '#e8674a', '#f5a26b'],
+      corps: '<path fill="none" stroke="#2fae6b" stroke-width="11" stroke-linecap="round" d="M100 100q14 13 32 6"/><g fill="#33285a"><circle cx="84" cy="114" r="3.500"/><circle cx="84" cy="126" r="3.500"/><circle cx="84" cy="138" r="3.500"/><circle cx="70" cy="114" r="3.500"/><circle cx="70" cy="126" r="3.500"/><circle cx="70" cy="138" r="3.500"/></g>',
+      tete: '<g transform="rotate(-14 122 36)"><g fill="#fff" stroke="#d3cbe0" stroke-width="2"><circle cx="106" cy="16" r="13"/><circle cx="138" cy="16" r="13"/><circle cx="122" cy="8" r="15"/></g><path fill="#fff" d="M104 12h36v20h-36z"/><path fill="#fff" stroke="#d3cbe0" stroke-width="2" d="M102 28h40v16h-40z"/></g>' },
+    zebre: { nom: 'La licorne zèbre', c: ['#2b2533', '#ffffff', '#5c5468'], loin: '#cfc8d8',
+      corps: '<path fill="none" stroke="#2b2533" stroke-width="6" stroke-linecap="round" d="M70 98q-6 10-2 20M84 95q-6 14-1 28M98 100q-5 12-1 26M112 104q-4 10-1 20M58 126h12M62 142h12M106 142h12M108 154h10M64 154h10"/>',
+      tete: '<path fill="none" stroke="#2b2533" stroke-width="5" stroke-linecap="round" d="M118 60l10 2M116 72l9-1M168 45l-7 5M173 54l-8 3M126 96l8-5"/>' },
+    arcenciel: { nom: 'La licorne arc-en-ciel', c: ['#ff5f6d', '#ffd23f', '#4fc3ff'],
+      dos: '<g fill="#fff" stroke="#d9c9f5" stroke-width="2" stroke-linejoin="round"><path d="M92 106C88 60 58 22 14 20c4 12 10 18 18 22-8 2-12 2-17 1 6 12 14 17 24 19-6 3-10 4-15 3 10 14 30 30 60 40z"/></g>',
+      corps: '<g fill="none" stroke-width="4.500"><path stroke="#ff5f6d" d="M62 134a24 24 0 0 1 48 0"/><path stroke="#ffb03c" d="M66.500 134a19.500 19.500 0 0 1 39 0"/><path stroke="#5fd08a" d="M71 134a15 15 0 0 1 30 0"/><path stroke="#4fa8ff" d="M75.500 134a10.500 10.500 0 0 1 21 0"/></g><g fill="#dfeaff"><circle cx="64" cy="135" r="6"/><circle cx="72" cy="137" r="5"/><circle cx="108" cy="135" r="6"/><circle cx="100" cy="137" r="5"/></g>' },
+    or: { nom: 'La licorne d\'or', c: ['#fff3b0', '#ffb300', '#ff8f1f'], robe: '#ffdf6b', loin: '#d9a92e',
+      corps: '<g fill="#fff"><path d="m74 106 3 8 8 3-8 3-3 8-3-8-8-3 8-3zM100 122l2.500 6.500 6.500 2.500-6.500 2.500-2.500 6.500-2.500-6.500-6.500-2.500 6.500-2.500zM98 102l1.500 4 4 1.500-4 1.500-1.500 4-1.500-4-4-1.500 4-1.500z"/></g>',
+      tete: '<g fill="#3fae6b"><ellipse cx="108" cy="54" rx="9" ry="4.500" transform="rotate(-70 108 54)"/><ellipse cx="112" cy="42" rx="9" ry="4.500" transform="rotate(-50 112 42)"/><ellipse cx="121" cy="33" rx="9" ry="4.500" transform="rotate(-25 121 33)"/><ellipse cx="133" cy="29" rx="9" ry="4.500" transform="rotate(5 133 29)"/></g><g fill="#ff4f6d"><circle cx="108" cy="47" r="3"/><circle cx="117" cy="37" r="3"/><circle cx="128" cy="31" r="3"/></g>' }
   };
 
   // ===== AUTOCOLLANTS : un nouveau a chaque partie terminee, quel que soit le score =====
   // Les albums s'ouvrent l'un apres l'autre. Une page = un theme, 12 autocollants, une licorne costumee.
-  const STICKERS_KEY = 'caly-autocollants', LICORNE_KEY = 'caly-licorne';
+  const STICKERS_KEY = 'caly-autocollants', LICORNE_KEY = 'caly-licorne', ETOILES_KEY = 'caly-etoiles';
+  function getEtoiles() { return localStorage.getItem(ETOILES_KEY) === '1' ? 1 : 0; }
   const NOMS = {};
   const page = (nom, tenue, fond, liste) => ({ nom, tenue, fond, liste: liste.split(', ').map(x => {
     const i = x.indexOf(' '), s = x.slice(0, i);
@@ -2380,7 +2423,24 @@
     { trophee: '🎖️', pages: [
       page('La nature', 'foret', '#d8f5cf,#86cf9b', '🦒 la girafe, 🐘 l\'éléphant, 🦓 le zèbre, 🦛 l\'hippopotame, 🐊 le crocodile, 🦜 le perroquet, 🦩 le flamant rose, 🦥 le paresseux, 🐿️ l\'écureuil, 🦔 le hérisson, 🐻 l\'ours, 🐺 le loup'),
       page('La ferme', 'ferme', '#fff0c4,#f0cb77', '🐴 le cheval, 🐮 la vache, 🐷 le cochon, 🐑 le mouton, 🐔 la poule, 🐤 le poussin, 🦆 le canard, 🐐 la chèvre, 🦃 la dinde, 🚜 le tracteur, 🌽 le maïs, 🥕 la carotte'),
-      page('Les voyages', 'aventure', '#d3f3f5,#8bd0da', '✈️ l\'avion, 🚂 le train, 🚁 l\'hélicoptère, 🚢 le bateau, 🗼 la tour, 🗽 la statue, 🏝️ l\'île, ⛰️ la montagne, 🏕️ le camping, 🚌 le bus, 🗺️ la carte, 🌋 le volcan')] }
+      page('Les voyages', 'aventure', '#d3f3f5,#8bd0da', '✈️ l\'avion, 🚂 le train, 🚁 l\'hélicoptère, 🚢 le bateau, 🗼 la tour, 🗽 la statue, 🏝️ l\'île, ⛰️ la montagne, 🏕️ le camping, 🚌 le bus, 🗺️ la carte, 🌋 le volcan')] },
+    { trophee: '🥇', pages: [
+      page('Les pirates', 'pirate', '#ffe0c2,#e8a07c', '🏴‍☠️ le drapeau pirate, 🗝️ la clé, ⚓ l\'ancre, 🧭 la boussole, 💰 le trésor, 🦑 le calamar, 🐋 le cachalot, 🛶 le canoë, 🔭 la longue-vue, 🗡️ l\'épée, 🥥 la noix de coco, 🌊 la vague'),
+      page('L\'hiver', 'neige', '#eaf8ff,#a3d4f5', '⛄ le bonhomme de neige, ❄️ le flocon, 🎿 le ski, 🛷 la luge, 🧣 l\'écharpe, 🧤 les gants, 🧥 le manteau, 🦌 le renne, 🎄 le sapin, 🎅 le père Noël, 🧊 le glaçon, ☕ le chocolat chaud'),
+      page('Les contes', 'dragon', '#e2f7d4,#93d6a4', '🦖 le tyrannosaure, 🦕 le diplodocus, 🐲 la tête de dragon, 🧙 le magicien, 🧜‍♀️ la sirène, 🧞 le génie, 🧝 l\'elfe, 👸 la princesse, 🤴 le prince, 👻 le fantôme, 🥚 l\'œuf, 📜 le parchemin')] },
+    { trophee: '🔱', pages: [
+      page('Les super-héros', 'heroine', '#ffd9dd,#ff9a9f', '🦸 le super-héros, 🦹 le super-vilain, ⚡ l\'éclair, 🔥 le feu, 💪 la force, 🎯 la cible, 🛡️ le bouclier, 🚨 l\'alarme, 🌪️ la tornade, 💥 l\'explosion, 🕶️ les lunettes noires, 🧲 l\'aimant'),
+      page('Les fruits', 'ananas', '#fff7bf,#ffd75e', '🍎 la pomme, 🍐 la poire, 🍊 l\'orange, 🍋 le citron, 🍌 la banane, 🍇 le raisin, 🍑 la pêche, 🥭 la mangue, 🍍 l\'ananas, 🥝 le kiwi, 🍈 le melon, 🥑 l\'avocat'),
+      page('L\'école', 'ecole', '#d9e6ff,#9db8f2', '📚 les livres, ✏️ le crayon gris, 🎒 le cartable, ✂️ les ciseaux, 📐 l\'équerre, 📏 la latte, 🏫 l\'école, 🔔 la cloche, 👩‍🏫 la maîtresse, 📎 le trombone, 🧮 le boulier, 💯 le nombre cent')] },
+    { trophee: '💝', pages: [
+      page('Les habits', 'princesse', '#ffe3f3,#ffadd6', '💍 la bague, 📿 le collier, 👗 la robe, 👠 la chaussure, 👒 le chapeau, 👛 le porte-monnaie, 💄 le rouge à lèvres, 👜 le sac, 💅 le vernis, 🌂 le parapluie, 👡 la sandale, 🧵 le fil'),
+      page('Les petites bêtes', 'abeille', '#f6f5b4,#d3cf63', '🐜 la fourmi, 🦗 le criquet, 🕷️ l\'araignée, 🦂 le scorpion, 🐛 la chenille, 🦟 le moustique, 🕸️ la toile d\'araignée, 🐍 le serpent, 🦎 le lézard, 🐭 la souris, 🦇 la chauve-souris, 🍯 le miel'),
+      page('Au restaurant', 'cuisine', '#ffe8cf,#ffb982', '🍔 le hamburger, 🍟 les frites, 🌭 le hot-dog, 🥪 le sandwich, 🌮 le taco, 🍝 les spaghettis, 🍣 les sushis, 🥞 les crêpes, 🧇 la gaufre, 🥐 le croissant, 🧀 le fromage, 🍲 la soupe')] },
+    { trophee: '🌠', pages: [
+      page('Les animaux du monde', 'zebre', '#f6e7cb,#d9b98a', '🦘 le kangourou, 🐆 le léopard, 🦏 le rhinocéros, 🐪 le dromadaire, 🦍 le gorille, 🦧 l\'orang-outan, 🐃 le buffle, 🦙 le lama, 🦅 l\'aigle, 🦚 le paon, 🦝 le raton laveur, 🦡 le blaireau'),
+      page('Le ciel', 'arcenciel', '#dff0ff,#9cc4ff', '⛅ l\'éclaircie, ☁️ le nuage, 🌧️ la pluie, ⛈️ l\'orage, 💧 la goutte, 🌬️ le vent, 🌅 le lever du soleil, 🌌 la galaxie, 🕊️ la colombe, ⭐ la petite étoile, 🌡️ le thermomètre, 🪂 le parachute'),
+      page('Les jouets', 'or', '#fff3c4,#f7cf63', '🧸 l\'ours en peluche, 🎮 le jeu vidéo, 🧩 le puzzle, 🎲 le dé, 🪀 le yoyo, 🧶 la pelote de laine, 🕯️ la bougie, 💌 la lettre d\'amour, 💖 le cœur, 🪕 le banjo, 🃏 la carte, ⏰ le réveil')] }
+
   ].map(a => Object.assign(a, { liste: [].concat(...a.pages.map(p => p.liste)) }));
   const PAGES = [].concat(...ALBUMS.map(a => a.pages));
   const TOUS_STICKERS = [].concat(...ALBUMS.map(a => a.liste));
@@ -2426,6 +2486,15 @@
       zone.innerHTML = '<p>Tous tes albums sont complets ! 👏</p>';
       return;
     }
+    // A partir de l'album 2, il faut 2 etoiles (2 parties) pour un cadeau
+    if (n > 0) {
+      const e = getEtoiles() + 1;
+      localStorage.setItem(ETOILES_KEY, e % 2);
+      if (e < 2) {
+        zone.innerHTML = '<div class="jauge"><span>⭐</span><span class="vide-etoile">⭐</span></div><p>Une étoile gagnée !<br>Encore une et tu ouvres un cadeau.</p>';
+        return;
+      }
+    }
     const nouveau = pick(manquants(p, eus)), apres = eus.concat(nouveau);
     localStorage.setItem(STICKERS_KEY, JSON.stringify(apres));   // gagne meme si elle n'ouvre pas le cadeau
     surprise = { s: nouveau, tenue: manquants(p, apres).length ? '' : p.tenue, album: manquants(album, apres).length ? -1 : n };
@@ -2448,7 +2517,7 @@
   function renderBoutonCollection() {
     const eus = getStickers(), n = albumEnCours(eus), album = ALBUMS[n];
     document.getElementById('collection-apercu').textContent = eus.length ? eus[eus.length - 1] : '🎁';
-    document.getElementById('collection-compte').textContent = (album.liste.length - manquants(album, eus).length) + ' / ' + album.liste.length;
+    document.getElementById('collection-compte').textContent = (n > 0 && getEtoiles() ? '⭐ · ' : '') + (album.liste.length - manquants(album, eus).length) + ' / ' + album.liste.length;
   }
 
   function ouvrirCollection() {
