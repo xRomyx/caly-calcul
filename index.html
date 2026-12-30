@@ -773,7 +773,10 @@
     #mem-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 460px; }
     .mem-carte { position: relative; height: clamp(110px, 18vh, 150px); padding: 0; background: none; border: none; cursor: pointer; perspective: 600px; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; }
     .mem-dos, .mem-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 18px; backface-visibility: hidden; transition: transform 0.35s; }
-    .mem-dos { background: linear-gradient(135deg, var(--purple), var(--pink)); border: 3px solid rgba(255,255,255,0.6); font-size: 2.4rem; }
+    .mem-dos { overflow: hidden; background: linear-gradient(170deg, #2f1272, #7a3cc4 70%, #b45fd6); border: 3px solid #ffe066; box-shadow: inset 0 0 0 3px rgba(255,255,255,0.25); }
+    .mem-decor { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mem-dos .licorne { width: 76%; margin-top: 4%; }
+    .mem-dos .ombre { display: none; }
     .mem-face { background: white; border: 3px solid #c79aff; color: #3b1a5a; font-size: 1.75rem; font-weight: 900; transform: rotateY(180deg); }
     .mem-face.image { font-size: 3.4rem; }
     .ouverte .mem-dos { transform: rotateY(-180deg); }
@@ -1917,7 +1920,7 @@
       (juste ? pick(['Bravo !', 'Super !', 'Excellent !', 'Parfait !', 'Génial !']) + ' 🌟' : 'Presque... 💜') +
       ` <b>${q.cle}</b> comme dans ${motColore(q.bon)}`;
     document.getElementById('sons-lire').style.display = 'none';
-    speak((juste ? 'Bravo. ' : 'Presque. ') + 'Comme dans ' + q.bon.mot);
+    speak(DIRE_SON[q.cle], 0.8);
     if (juste) {
       confetti(20);
       minuteur = setTimeout(suivantSon, 2400);
@@ -1953,12 +1956,12 @@
   }
 
   // ===== MEMORY DES SONS =====
-  // Ce que la voix dit pour chaque son. Sans texte ici, elle dit seulement le mot exemple (son mal lu tout seul).
+  // Ce que la voix dit pour chaque son (ecrit pour etre bien lu tout seul)
   const DIRE_SON = {
     ou: 'ou', on: 'on', om: 'on', an: 'an', en: 'an', am: 'an', em: 'an', in: 'hein', ain: 'hein', ein: 'hein', im: 'hein', un: 'un',
     eau: 'eau', au: 'eau', eu: 'eux', 'œu': 'eux', er: 'é', ail: 'aïe', euil: 'œil', ouill: 'ouille',
     elle: 'elle', ette: 'ette', enne: 'enne', esse: 'esse', erre: 'erre', omme: 'omme', onne: 'onne', otte: 'hotte', asse: 'asse',
-    oi: 'ouah', oin: 'ouin', ai: 'haie', ei: 'haie', eil: 'eille', ch: 'che', ph: 'fe', qu: 'que', gu: 'gue', ge: 'je', tion: 'scion'
+    oi: 'ouah', oin: 'ouin', ai: 'haie', ei: 'haie', eil: 'eille', ch: 'che', ph: 'fe', qu: 'que', gu: 'gue', ge: 'je', tion: 'scion', gn: 'gne', ill: 'ye', ien: 'ien'
   };
   const MEM_PAIRES = 6;
   let memCartes = [], memOuvertes = [], memAttend = false, memEssais = 0, memMode = 'meme';
@@ -1986,17 +1989,29 @@
     showScreen('memory-screen');
   }
 
+  // Dos des cartes : la licorne choisie par Caly devant un arc-en-ciel
+  function dosCarte() {
+    const etoile = (x, y, t) => `<path transform="translate(${x} ${y}) scale(${t})" d="M0-6 1.600-1.600 6 0 1.600 1.600 0 6-1.600 1.600-6 0-1.600-1.600z"/>`;
+    const arc = (r, col) => `<path stroke="${col}" d="M${50 - r} 84a${r} ${r} 0 0 1 ${2 * r} 0"/>`;
+    return `<svg class="mem-decor" viewBox="0 0 100 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke-width="5">${arc(43, '#ff8cc3')}${arc(38, '#ffc46b')}${arc(33, '#fff08a')}${arc(28, '#8fe8b4')}${arc(23, '#8fd0ff')}</g>
+      <g fill="#ffe066">${etoile(17, 20, 1)}${etoile(83, 20, 1)}${etoile(50, 15, 1.4)}${etoile(17, 113, 1)}${etoile(83, 113, 1)}${etoile(50, 118, 0.8)}</g>
+      <path fill="#fff" d="M8 100a9 9 0 0 1 5-17 12 12 0 0 1 21-3 11 11 0 0 1 17 1 12 12 0 0 1 20 0 11 11 0 0 1 17 5 8 8 0 0 1 4 14z"/>
+    </svg><span class="licorne fige">${licorne(TENUES[maLicorne()])}</span>`;
+  }
+
   function jouerMemory(mode) {
     memMode = mode; memCartes = genMemory(mode); memOuvertes = []; memEssais = 0; memAttend = true;
     document.getElementById('mem-choix').style.display = 'none';
     const zone = document.getElementById('mem-grille');
     zone.style.display = '';
     zone.innerHTML = '';
+    const dos = dosCarte();   // le meme pour toutes les cartes, sinon il donnerait un indice
     memCartes.forEach((c, i) => {
       const b = document.createElement('button');
       b.className = 'mem-carte';
       b.setAttribute('aria-label', 'Carte ' + (i + 1));
-      b.innerHTML = `<span class="mem-dos">🦄</span><span class="mem-face ${c.face}">${c.face === 'image' ? c.mot.image : c.cle}</span>`;
+      b.innerHTML = `<span class="mem-dos">${dos}</span><span class="mem-face ${c.face}">${c.face === 'image' ? c.mot.image : c.cle}</span>`;
       b.onclick = () => retournerCarte(i);
       zone.appendChild(b);
       c.el = b;
@@ -2008,8 +2023,7 @@
   }
 
   function direCarte(c) {
-    const son = DIRE_SON[c.cle];
-    speak(c.face === 'image' || !son ? c.mot.mot : son + '. Comme dans ' + c.mot.mot, 0.8);
+    speak(c.face === 'image' ? c.mot.mot : DIRE_SON[c.cle], 0.8);
   }
 
   function retournerCarte(i) {
